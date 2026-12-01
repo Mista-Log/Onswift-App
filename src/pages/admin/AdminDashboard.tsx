@@ -50,7 +50,7 @@ export function AdminDashboard() {
       viewsData?.forEach(v => { counts[v.post_id] = (counts[v.post_id] || 0) + 1 })
       setViewCounts(counts)
     } catch {
-      toast({ title: 'Error', description: 'Failed to load posts', variant: 'destructive' })
+      toast({ title: 'Error', description: 'Failed to load posts, please try again', variant: 'destructive' })
     } finally {
       setLoading(false)
     }

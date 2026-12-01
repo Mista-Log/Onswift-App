@@ -118,7 +118,7 @@ export function DailyReportDialog() {
   // Each group that has something in it becomes a tab.
   const tabs = [
     { value: "overdue", title: "Overdue", items: report.overdue, tone: "text-destructive" },
-    { value: "today", title: "Due today", items: report.today, tone: "text-warning" },
+    { value: "today", title: "Due today", items: report.today, tone: "text-foreground" },
     { value: "week", title: "Due this week", items: report.this_week, tone: "text-foreground" },
     { value: "urgent", title: "Urgent", items: report.needs_action, tone: "text-primary" },
   ].filter((t) => t.items.length > 0);
