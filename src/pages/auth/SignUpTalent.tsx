@@ -262,7 +262,7 @@ export default function SignUpTalent() {
           <div className="text-center mb-5">
             <Link to="/" className="inline-flex flex-col items-center gap-2 mb-4">
               <img
-                src="/onswift-purple-logo.png"
+                src="/onswift-purple-logo.webp"
                 alt="OnSwift logo"
                 className="h-14 w-14 object-contain"
               />

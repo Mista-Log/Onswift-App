@@ -133,7 +133,7 @@ export default function SignUpCreator() {
           <div className="text-center mb-8">
             <Link to="/" className="inline-flex flex-col items-center gap-3 mb-6">
               <img
-                src="/onswift-purple-logo.png"
+                src="/onswift-purple-logo.webp"
                 alt="OnSwift logo"
                 className="h-14 w-14 object-contain"
               />

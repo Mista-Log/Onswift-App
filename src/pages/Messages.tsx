@@ -317,7 +317,7 @@ export default function Messages() {
   // OnSwift Assistant branding — logo avatar matches the sidebar's theme swap.
   const { resolvedTheme } = useTheme();
   const assistantLogo =
-    resolvedTheme === "light" ? "/onswift-purple-logo.png" : "/onswift%20logo.png";
+    resolvedTheme === "light" ? "/onswift-purple-logo.webp" : "/onswift%20logo.png";
   const isAssistantConv = (c: Conversation | null | undefined) =>
     c?.other_user?.role === "assistant";
 

@@ -201,7 +201,7 @@ export function AppSidebar({ isCollapsed = false, isMobile, onExpand }: AppSideb
           <div className="flex items-center justify-center">
             <div className="h-10 w-10 flex items-center justify-center rounded-xl overflow-hidden bg-transparent">
               <img
-                src={resolvedTheme === "light" ? "/onswift-purple-logo.png" : "/onswift%20logo.png"}
+                src={resolvedTheme === "light" ? "/onswift-purple-logo.webp" : "/onswift%20logo.png"}
                 alt="OnSwift logo"
                 className="h-24 w-24 object-contain"
               />
@@ -211,7 +211,7 @@ export function AppSidebar({ isCollapsed = false, isMobile, onExpand }: AppSideb
             <div className="flex items-center gap-3">
             <div className="h-10 w-10 flex items-center justify-center rounded-xl overflow-hidden bg-transparent">
               <img
-                src={resolvedTheme === "light" ? "/onswift-purple-logo.png" : "/onswift%20logo.png"}
+                src={resolvedTheme === "light" ? "/onswift-purple-logo.webp" : "/onswift%20logo.png"}
                 alt="OnSwift logo"
                 className="h-24 w-24 object-contain"
               />

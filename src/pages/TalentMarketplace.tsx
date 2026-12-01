@@ -293,7 +293,7 @@ export default function TalentMarketplace() {
               boxShadow: "0 0 28px hsl(270 70% 50% / 0.45)",
             }}>
               <img
-                src="/onswift-purple-logo.png"
+                src="/onswift-purple-logo.webp"
                 alt="OnSwift logo"
                 className="h-48 w-48 object-contain"
               />

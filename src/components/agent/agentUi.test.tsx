@@ -93,7 +93,7 @@ describe("AskHome", () => {
       const { container } = home();
       const [light, dark] = Array.from(container.querySelectorAll("img"));
       expect(container.querySelectorAll("img")).toHaveLength(2);
-      expect(light).toHaveAttribute("src", "/onswift-purple-logo.png");
+      expect(light).toHaveAttribute("src", "/onswift-purple-logo.webp");
       expect(light).toHaveClass("dark:hidden");
       expect(dark).toHaveAttribute("src", "/onswift%20logo.png");
       expect(dark).toHaveClass("hidden", "dark:block");
