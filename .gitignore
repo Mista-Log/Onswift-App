@@ -53,3 +53,6 @@ leads.csv
 send_winback.py
 sent_log.txt
 Run Your Agency Without Chaos.png
+
+# Local build notes and Lighthouse reports
+onswift_build_docs/
