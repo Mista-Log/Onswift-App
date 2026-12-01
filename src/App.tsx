@@ -3,7 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { lazy, Suspense, type ReactNode } from "react";
+import { lazy, Suspense, type ComponentType, type ReactNode } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useParams, useLocation } from "react-router-dom";
 import { Analytics } from "@vercel/analytics/react";
 import { AuthProvider } from "@/contexts/AuthContext";
@@ -15,73 +15,80 @@ import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
 import { HomeRedirect } from "@/components/auth/HomeRedirect";
 import { useAuth } from "@/contexts/AuthContext";
 
+import { RouteErrorBoundary } from "./components/ErrorBoundary";
+
+// Route-level code splitting: only the landing page ships in the main bundle (it's the first screen
+// most visitors see). Every other page is its own chunk, downloaded when its route is first opened.
+// Named exports go through `named()` because React.lazy needs a default export.
+const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, key: K) =>
+  lazy(() => load().then((m) => ({ default: m[key] })));
+
 // Public pages
 import Landing from "./pages/Landing";
-import Login from "./pages/auth/Login";
-import GetStarted from "./pages/GetStarted";
-import SignUp from "./pages/auth/SignUp";
-import SignUpCreator from "./pages/auth/SignUpCreator";
-import SignUpTalent from "./pages/auth/SignUpTalent";
-import ForgotPassword from "./pages/auth/ForgotPassword";
-import VerifyEmail from "./pages/auth/VerifyEmail";
+const Login = lazy(() => import("./pages/auth/Login"));
+const GetStarted = lazy(() => import("./pages/GetStarted"));
+const SignUp = lazy(() => import("./pages/auth/SignUp"));
+const SignUpCreator = lazy(() => import("./pages/auth/SignUpCreator"));
+const SignUpTalent = lazy(() => import("./pages/auth/SignUpTalent"));
+const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
+const VerifyEmail = lazy(() => import("./pages/auth/VerifyEmail"));
 
 // Protected pages
-import Chat from "./pages/Chat";
-import Dashboard from "./pages/Dashboard";
-import TalentMarketplace from "./pages/TalentMarketplace";
-import Team from "./pages/Team";
-import Projects from "./pages/Projects";
-import ProjectDetail from "./pages/ProjectDetail";
-import Settings from "./pages/Settings";
-import Calendar from "./pages/Calendar";
-import AnalyticsPage from "./pages/Analytics";
-import { RouteErrorBoundary } from "./components/ErrorBoundary";
-import TalentProfileEdit from "./pages/TalentProfileEdit";
-import ProfilePage from "./pages/ProfilePage";
-import PublicProfile from "./pages/PublicProfile";
-import CreatorProfileEdit from "./pages/CreatorProfileEdit";
+const Chat = lazy(() => import("./pages/Chat"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const TalentMarketplace = lazy(() => import("./pages/TalentMarketplace"));
+const Team = lazy(() => import("./pages/Team"));
+const Projects = lazy(() => import("./pages/Projects"));
+const ProjectDetail = lazy(() => import("./pages/ProjectDetail"));
+const Settings = lazy(() => import("./pages/Settings"));
+const Calendar = lazy(() => import("./pages/Calendar"));
+const AnalyticsPage = lazy(() => import("./pages/Analytics"));
+const TalentProfileEdit = lazy(() => import("./pages/TalentProfileEdit"));
+const ProfilePage = lazy(() => import("./pages/ProfilePage"));
+const PublicProfile = lazy(() => import("./pages/PublicProfile"));
+const CreatorProfileEdit = lazy(() => import("./pages/CreatorProfileEdit"));
 // import TalentPublicProfile from "./pages/TalentPublicProfile";
-import Messages from "./pages/Messages";
-import Deliverables from "./pages/Deliverables";
-import NotFound from "./pages/NotFound";
-import ResetPassword from "./pages/auth/ResetPassword";
-import GoogleOAuthCallback from "./pages/auth/GoogleOAuthCallback";
+const Messages = lazy(() => import("./pages/Messages"));
+const Deliverables = lazy(() => import("./pages/Deliverables"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
+const GoogleOAuthCallback = lazy(() => import("./pages/auth/GoogleOAuthCallback"));
 
 // Onboarding (creator)
-import OnboardingTemplates from "./pages/onboarding/OnboardingFormPage";
-import OnboardingBuilder from "./pages/onboarding/OnboardingBuilder";
-import FormsListPage from "./pages/forms/FormsListPage";
-import StandaloneFormBuilder from "./pages/forms/StandaloneFormBuilder";
-import StandaloneFormFill from "./pages/forms/StandaloneFormFill";
-import FormResponsesPage from "./pages/forms/FormResponsesPage";
-import FormResponseDetail from "./pages/forms/FormResponseDetail";
-import ClientHistoryPage from "./pages/onboarding/ClientHistoryPage";
+const OnboardingTemplates = lazy(() => import("./pages/onboarding/OnboardingFormPage"));
+const OnboardingBuilder = lazy(() => import("./pages/onboarding/OnboardingBuilder"));
+const FormsListPage = lazy(() => import("./pages/forms/FormsListPage"));
+const StandaloneFormBuilder = lazy(() => import("./pages/forms/StandaloneFormBuilder"));
+const StandaloneFormFill = lazy(() => import("./pages/forms/StandaloneFormFill"));
+const FormResponsesPage = lazy(() => import("./pages/forms/FormResponsesPage"));
+const FormResponseDetail = lazy(() => import("./pages/forms/FormResponseDetail"));
+const ClientHistoryPage = lazy(() => import("./pages/onboarding/ClientHistoryPage"));
 // Onboarding (public client-facing)
-import ClientOnboard from "./pages/onboarding/ClientOnboard";
+const ClientOnboard = lazy(() => import("./pages/onboarding/ClientOnboard"));
 
 // Client workspace pages (unified shell)
-import ClientProjects from "./pages/client/ClientProjects";
-import ClientProjectDetail from "./pages/client/ClientProjectDetail";
-import ClientMessages from "./pages/client/ClientMessages";
-import ClientPortalView from "./pages/client/ClientPortalView";
+const ClientProjects = lazy(() => import("./pages/client/ClientProjects"));
+const ClientProjectDetail = lazy(() => import("./pages/client/ClientProjectDetail"));
+const ClientMessages = lazy(() => import("./pages/client/ClientMessages"));
+const ClientPortalView = lazy(() => import("./pages/client/ClientPortalView"));
 
 // Invite acceptance
-import InviteAccept from "./pages/client/InviteAccept";
-import InvitePage from "./pages/InvitePage";
+// const InviteAccept = lazy(() => import("./pages/client/InviteAccept"));
+const InvitePage = lazy(() => import("./pages/InvitePage"));
 
 // Library & CRM
-import DocumentLibrary from "./pages/library/DocumentLibrary";
-import NotificationsPage from "./pages/NotificationsPage";
-import CRMBuilder from "./pages/tools/CRMBuilder";
+const DocumentLibrary = lazy(() => import("./pages/library/DocumentLibrary"));
+const NotificationsPage = lazy(() => import("./pages/NotificationsPage"));
+const CRMBuilder = lazy(() => import("./pages/tools/CRMBuilder"));
 
 // Docs editor
-import DocsPage from "./pages/docs/DocsPage";
+const DocsPage = lazy(() => import("./pages/docs/DocsPage"));
 
 // Admin CMS
-import { AdminLogin } from "./pages/admin/AdminLogin";
-import { AdminDashboard } from "./pages/admin/AdminDashboard";
-import { AdminPostEditor } from "./pages/admin/AdminPostEditor";
-import { AdminCategoriesPage } from "./pages/admin/AdminCategoriesPage";
+const AdminLogin = named(() => import("./pages/admin/AdminLogin"), "AdminLogin");
+const AdminDashboard = named(() => import("./pages/admin/AdminDashboard"), "AdminDashboard");
+const AdminPostEditor = named(() => import("./pages/admin/AdminPostEditor"), "AdminPostEditor");
+const AdminCategoriesPage = named(() => import("./pages/admin/AdminCategoriesPage"), "AdminCategoriesPage");
 import { AdminProtectedRoute } from "./components/admin/AdminProtectedRoute";
 import { AdminAuthProvider } from "./contexts/AdminAuthContext";
 // Admin email campaigns: lazy so their Material 3 styles and fonts only load there.
@@ -91,8 +98,8 @@ const EmailSenderSettingsPage = lazy(() => import("./pages/admin/email/SenderSet
 const EmailOptOutsPage = lazy(() => import("./pages/admin/email/OptOutsPage"));
 
 // Public Blog
-import { BlogListPage } from "./pages/blog/BlogListPage";
-import { BlogDetailPage } from "./pages/blog/BlogDetailPage";
+const BlogListPage = named(() => import("./pages/blog/BlogListPage"), "BlogListPage");
+const BlogDetailPage = named(() => import("./pages/blog/BlogDetailPage"), "BlogDetailPage");
 
 // Analytics
 import { PageTracker } from "./components/analytics/PageTracker";
@@ -168,6 +175,8 @@ const App = () => (
                   <PageTracker />
                   <AgentProvider>
                   <RouteErrorBoundary>
+                  {/* One boundary for every lazy page; renders nothing for the split second a chunk loads */}
+                  <Suspense fallback={null}>
                   <Routes>
                     {/* Admin CMS — all admin routes wrapped in AdminAuthProvider */}
                     <Route
@@ -284,6 +293,7 @@ const App = () => (
                     {/* Catch-all */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
+                  </Suspense>
                   </RouteErrorBoundary>
                   </AgentProvider>
                 </RouteAwareThemeProvider>

@@ -58,7 +58,7 @@ export default function PublicProfile() {
       <header className="sticky top-0 z-20 border-b border-border/60 bg-background/95 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link to="/" aria-label="OnSwift home" className="shrink-0">
-            <img src="/onswift-logo-white.png" alt="OnSwift" className="h-6 w-auto brightness-0 dark:brightness-100" />
+            <img src="/onswift-logo-white.webp" alt="OnSwift" className="h-6 w-auto brightness-0 dark:brightness-100" />
           </Link>
           {isAuthenticated ? (
             <Button asChild size="sm" variant="outline">

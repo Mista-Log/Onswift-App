@@ -87,7 +87,7 @@ export default function GetStarted() {
           <div className="rounded-[28px] border border-white/70 bg-white/92 p-7 shadow-[0_30px_90px_rgba(46,16,101,0.12)] backdrop-blur-xl md:p-10">
             <div className="text-center mb-8">
               <Link to="/" className="inline-flex flex-col items-center gap-3 mb-6">
-                <img src="/onswift-purple-logo.png" alt="OnSwift logo" className="h-20 w-20 object-contain" />
+                <img src="/onswift-purple-logo.webp" alt="OnSwift logo" className="h-20 w-20 object-contain" />
               </Link>
               <h2 className="text-2xl font-semibold text-foreground">Welcome to OnSwift</h2>
               <p className="text-muted-foreground mt-2">

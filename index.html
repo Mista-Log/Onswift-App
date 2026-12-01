@@ -11,6 +11,10 @@
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#000000" />
     <link rel="canonical" href="https://www.onswift.org" />
+    <!-- Navbar logo (mobile LCP element): fetch it before the app JS renders it. Mobile shows the
+         mark, md+ the wordmark; media queries match Landing.tsx so each screen preloads only its own. -->
+    <link rel="preload" as="image" href="/onswift%20logo.png" media="(max-width: 767px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/onswift-logo-white.webp" media="(min-width: 768px)" fetchpriority="high" />
 
     <!-- Fonts: <link> instead of a CSS @import so they download in parallel with the app CSS -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,7 +33,6 @@
     <meta property="og:site_name" content="OnSwift" />
     <meta property="og:title" content="OnSwift - AI-Powered Agency Operations Platform" />
     <meta property="og:description" content="The smarter alternative to Notion and ClickUp. Built for creators scaling to agency operators. Manage projects, teams, and workflows all in one place." />
-    <meta name="twitter:image" content="/og-i mage.png" />
     <meta property="og:image" content="https://www.onswift.org/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -57,11 +60,6 @@
         "@type": "Offer",
         "price": "0",
         "priceCurrency": "USD"
-      },
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "4.8",
-        "reviewCount": "120"
       }
     }
     </script>
@@ -114,6 +112,10 @@
       .boot-authbox i:first-child { width: 60%; height: 28px; }
       .boot-auth .boot-authbox { display: block; }
       .boot-landing .boot > * { display: none; }
+      /* Landing copy for crawlers that don't run JavaScript. Visually hidden on the landing page
+         (React replaces it with the same text on mount) and not shown at all on other routes. */
+      .boot-seo { display: none; }
+      .boot-landing .boot-seo { display: block; position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
       @media (min-width: 768px) {
         .boot-rail { display: flex; }
         .boot-auth .boot-rail { display: none; }
@@ -143,6 +145,38 @@
         </div>
         <div class="boot-authbox" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
+      <!-- Same words as src/pages/Landing.tsx: keep them in sync when the landing copy changes. -->
+      <main class="boot-seo">
+        <h1>Run Your Service Business With Ease</h1>
+        <p>OnSwift is the operating system for service businesses. You run the projects, your team delivers, your clients follow along, and an AI agent handles the busywork in between.</p>
+        <p><a href="/get-started">Get started free</a> · <a href="/login">Log in</a> · <a href="/blog">Blog</a></p>
+        <h2>One Workspace That Has Every Moving Part</h2>
+        <h3>Your Team, Organized</h3>
+        <p>Invite staff and freelancers with one link. Everyone sees exactly the work assigned to them, nothing more.</p>
+        <h3>AI Agent</h3>
+        <p>Ask in plain English. It sets up projects, assigns tasks and chases updates, and checks with you before it changes anything.</p>
+        <h3>Approvals, Built In</h3>
+        <p>Deliverables are submitted, reviewed and approved in one place, with every revision on record.</p>
+        <h3>Founder Dashboard &amp; Analytics</h3>
+        <p>Delivery, workload and project health at a glance, so you catch slippage before your client does.</p>
+        <h3>Client Portal</h3>
+        <p>Clients onboard through your own forms, follow progress live and message you directly. No more status-update emails.</p>
+        <h2>Questions, Answered</h2>
+        <h3>Is this just another project management tool?</h3>
+        <p>No. Project tools stop at tasks. OnSwift runs the whole service business: your team, your client portal, onboarding forms, approvals, files, chat and analytics, with an AI agent working across all of it.</p>
+        <h3>Who is OnSwift for?</h3>
+        <p>Service businesses that deliver work for clients: agencies, studios, creators scaling into agencies, coaches and consultants. It works for a team of one and a team of fifty.</p>
+        <h3>What does the AI agent actually do?</h3>
+        <p>It knows your workspace. Ask it to set up a project, break work into tasks, assign people or summarize where things stand. Anything that changes your data is proposed first and only runs when you approve it.</p>
+        <h3>What can my clients see?</h3>
+        <p>Only what you invite them to. Each client gets their own portal for the projects they’re part of, where they can follow progress, fill in your forms and message you.</p>
+        <h3>Can I bring my current team?</h3>
+        <p>Yes. Invite staff and freelancers with a link and they’re in. Everyone sees just the work assigned to them.</p>
+        <h3>How long does it take to set up?</h3>
+        <p>Most founders are up and running in under 30 minutes. No technical skills needed: if you can use WhatsApp, you can use OnSwift.</p>
+        <h2>Stop Being the Bottleneck</h2>
+        <p>Bring your projects, your team and your clients into one calm workspace. Set up in minutes. Free to start.</p>
+      </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

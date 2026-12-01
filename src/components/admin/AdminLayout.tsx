@@ -91,7 +91,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
         {/* Logo + close */}
         <div className="mb-8 flex items-center justify-between">
           <Link to="/" onClick={() => setSidebarOpen(false)}>
-            <img src="/onswift-logo-white.png" alt="OnSwift" className="h-6 w-auto" />
+            <img src="/onswift-logo-white.webp" alt="OnSwift" className="h-6 w-auto" />
           </Link>
           <button
             type="button"
@@ -130,7 +130,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
             <Menu className="h-5 w-5" />
           </button>
           <Link to="/">
-            <img src="/onswift-logo-white.png" alt="OnSwift" className="h-6 w-auto" />
+            <img src="/onswift-logo-white.webp" alt="OnSwift" className="h-6 w-auto" />
           </Link>
         </div>
 

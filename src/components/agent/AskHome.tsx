@@ -25,7 +25,7 @@ export function AskHome({ firstName, onSend, onStop, streaming }: AskHomeProps) 
       <div className="flex w-full flex-1 flex-col items-center justify-center text-center md:flex-none">
         {/* Mobile only. Both logos are in the page and CSS picks one, so there is no flash when the theme loads. */}
         <div className="mb-6 flex justify-center md:hidden">
-          <img src="/onswift-purple-logo.png" alt="OnSwift" className="h-10 w-auto dark:hidden" />
+          <img src="/onswift-purple-logo.webp" alt="OnSwift" className="h-10 w-auto dark:hidden" />
           <img src="/onswift%20logo.png" alt="OnSwift" className="hidden h-10 w-auto dark:block" />
         </div>
         <p className="mb-3 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.2em] text-primary">

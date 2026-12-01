@@ -16,6 +16,7 @@ import {
   LayoutGrid,
   MessageCircle,
   MoreVertical,
+  MousePointer2,
   PlayCircle,
   Plus,
   Search,
@@ -246,6 +247,14 @@ const StageIcon = ({ status }: { status: Stage }) =>
     <Circle className="h-[18px] w-[18px] text-[hsl(220_12%_60%)]" />
   );
 
+// Pulsing dot that marks something clickable. Static under prefers-reduced-motion.
+const Hotspot = ({ className }: { className?: string }) => (
+  <span aria-hidden="true" className={cn("pointer-events-none absolute flex h-2.5 w-2.5", className)}>
+    <span className="absolute inline-flex h-full w-full rounded-full opacity-60 motion-safe:animate-ping" style={{ background: PRIMARY }} />
+    <span className="relative inline-flex h-full w-full rounded-full ring-2 ring-white" style={{ background: PRIMARY }} />
+  </span>
+);
+
 // ─── Main component ──────────────────────────────────────────────────────────
 
 export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
@@ -273,6 +282,10 @@ export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
   const chatScrollRef = useRef<HTMLDivElement>(null);
   const replyTimer = useRef<ReturnType<typeof setTimeout>>();
   const nudgeTimer = useRef<ReturnType<typeof setTimeout>>();
+  const canvasRef = useRef<HTMLDivElement>(null);
+  // "This is clickable" cues: a scripted cursor demo once, then hotspots until the first real click.
+  const [hints, setHints] = useState(false);
+  const [cursor, setCursor] = useState<{ x: number; y: number; shown: boolean; clicking: boolean } | null>(null);
 
   // Fit the fixed canvas to whatever width the hero gives us.
   useLayoutEffect(() => {
@@ -291,6 +304,89 @@ export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
     if (el) el.scrollTop = el.scrollHeight;
   }, [chats, chatWith, typing, view]);
   useEffect(() => () => { clearTimeout(replyTimer.current); clearTimeout(nudgeTimer.current); }, []);
+
+  // Once the preview is mostly on screen: a fake cursor clicks Analytics, then back to Workspace,
+  // then hands over to pulsing hotspots. Any real mouse movement cancels the demo; the first real
+  // click dismisses the hotspots for good. Reduced-motion visitors skip straight to static hotspots.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas || typeof IntersectionObserver === "undefined") return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const later = (ms: number, fn: () => void) => timers.push(setTimeout(fn, ms));
+    let demoOver = false;
+    let dismissed = false;
+
+    // Centre of a target in canvas coordinates (the canvas is CSS-scaled, so undo the scale).
+    const pointAt = (key: string) => {
+      const el = canvas.querySelector<HTMLElement>(`[data-demo="${key}"]`);
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      const c = canvas.getBoundingClientRect();
+      const s = c.width / W || 1;
+      return { el, x: (r.left - c.left + r.width / 2) / s, y: (r.top - c.top + r.height / 2) / s };
+    };
+
+    const endDemo = () => {
+      if (demoOver) return;
+      demoOver = true;
+      timers.forEach(clearTimeout);
+      setCursor(null);
+      if (!dismissed) setHints(true);
+    };
+    const onMove = (e: PointerEvent) => { if (e.isTrusted && e.pointerType === "mouse") endDemo(); };
+    const onClick = (e: MouseEvent) => {
+      if (!e.isTrusted) return; // the demo's own el.click() calls are untrusted
+      dismissed = true;
+      endDemo();
+      setHints(false);
+      canvas.removeEventListener("click", onClick);
+    };
+    canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("click", onClick);
+
+    const runDemo = () => {
+      if (demoOver) return;
+      const steps = ["analytics", "workspace"];
+      let t = 0;
+      setCursor({ x: 640, y: 380, shown: false, clicking: false });
+      later((t += 50), () => setCursor((c) => c && { ...c, shown: true }));
+      steps.forEach((key) => {
+        later((t += 700), () => {
+          const p = pointAt(key);
+          if (p) setCursor((c) => c && { ...c, x: p.x, y: p.y });
+        });
+        later((t += 900), () => {
+          setCursor((c) => c && { ...c, clicking: true });
+          pointAt(key)?.el.click();
+        });
+        later((t += 250), () => setCursor((c) => c && { ...c, clicking: false }));
+        t += 900; // let the new view sit for a moment
+      });
+      later(t, () => setCursor((c) => c && { ...c, shown: false }));
+      later((t += 350), endDemo);
+    };
+
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        io.disconnect();
+        if (demoOver) return;
+        if (reduce) endDemo();
+        else later(2000, runDemo); // waits out the hero's reveal animation
+      },
+      { threshold: 0.6 }
+    );
+    io.observe(wrap);
+
+    return () => {
+      io.disconnect();
+      timers.forEach(clearTimeout);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("click", onClick);
+    };
+  }, []);
 
   const showNudge = (text: string) => {
     setNudge(text);
@@ -434,7 +530,7 @@ export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
                   {taskTab === "todo" ? "You're all caught up! 🎉" : "No completed tasks yet"}
                 </p>
               )}
-              {visibleTasks.map((t) => (
+              {visibleTasks.map((t, i) => (
                 <div
                   key={t.id}
                   className={cn(
@@ -447,9 +543,10 @@ export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
                     title="Click to change stage"
                     aria-label={`Change stage of ${t.name}`}
                     onClick={() => cycleTask(t.id)}
-                    className="shrink-0 transition-transform hover:scale-110"
+                    className="relative shrink-0 transition-transform hover:scale-110"
                   >
                     <StageIcon status={t.status} />
+                    {hints && i === 0 && <Hotspot className="-right-1 -top-1 h-2 w-2" />}
                   </button>
                   <div className="min-w-0 flex-1">
                     <p className={cn("truncate text-[12px] font-medium text-[hsl(220_15%_8%)]", t.status === "completed" && "line-through")}>
@@ -481,14 +578,15 @@ export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
               <span className="text-[11px] text-[hsl(220_12%_40%)]">{TEAM.length} members</span>
             </div>
             <div className="space-y-0.5">
-              {TEAM.map((m) => (
+              {TEAM.map((m, i) => (
                 <button
                   key={m.id}
                   type="button"
                   onClick={() => openChat(m.id)}
                   title={`Message ${m.name}`}
-                  className="flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-[hsl(270_10%_95%/0.7)]"
+                  className="relative flex w-full items-center gap-3 rounded-lg p-2 text-left transition-colors hover:bg-[hsl(270_10%_95%/0.7)]"
                 >
+                  {hints && i === 0 && <Hotspot className="right-3 top-1/2 -translate-y-1/2" />}
                   <img src={avatar(m.name)} alt="" className="h-9 w-9 rounded-full border border-[hsl(220_12%_92%)] bg-[hsl(270_10%_95%)]" />
                   <div className="min-w-0">
                     <p className="truncate text-[12px] font-medium text-[hsl(220_15%_8%)]">{m.name}</p>
@@ -897,6 +995,7 @@ export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
   return (
     <div ref={wrapRef} className="relative w-full" style={{ height: H * scale }}>
       <div
+        ref={canvasRef}
         role="region"
         aria-label="Interactive preview of the OnSwift dashboard with sample data"
         className="absolute left-0 top-0 flex overflow-hidden bg-white text-left"
@@ -905,7 +1004,7 @@ export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
         {/* Sidebar */}
         <aside className="flex w-[180px] shrink-0 flex-col border-r border-[hsl(220_12%_92%)] bg-white px-3 py-5">
           <div className="mb-6 flex items-center gap-2.5 px-2">
-            <img src="/onswift-purple-logo.png" alt="" className="h-7 w-7 object-contain" />
+            <img src="/onswift-purple-logo.webp" alt="" width={28} height={28} className="h-7 w-7 object-contain" />
             <span className="text-[16px] font-bold text-[hsl(220_15%_8%)]">OnSwift</span>
           </div>
           <nav className="flex flex-1 flex-col gap-1">
@@ -916,14 +1015,16 @@ export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
                   key={item.key}
                   type="button"
                   onClick={() => go(item.key, item.view, item.label)}
+                  data-demo={item.key}
                   className={cn(
-                    "flex h-9 items-center gap-2.5 rounded-xl px-3 text-[12px] font-medium transition-all duration-300",
+                    "relative flex h-9 items-center gap-2.5 rounded-xl px-3 text-[12px] font-medium transition-all duration-300",
                     active ? "text-white shadow-[0_0_24px_hsl(250_76%_63%/0.4)]" : "text-[hsl(220_12%_40%)] hover:bg-[hsl(270_10%_95%)] hover:text-[hsl(220_15%_8%)]"
                   )}
                   style={active ? { background: PRIMARY } : undefined}
                 >
                   <item.icon className="h-4 w-4 shrink-0" />
                   {item.label}
+                  {hints && item.key === "analytics" && !active && <Hotspot className="right-3 top-1/2 -translate-y-1/2" />}
                   {item.key === "deadlines" && deadlineCount > 0 && (
                     <span className="ml-auto flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
                       {deadlineCount}
@@ -1051,6 +1152,30 @@ export function DashboardPreview({ userName = "Zeus" }: { userName?: string }) {
             <div className="absolute bottom-5 left-1/2 z-30 -translate-x-1/2">{nudgeToast(nudge)}</div>
           )}
         </div>
+
+        {/* Scripted demo cursor; its tip sits on (x, y) */}
+        {cursor && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 z-50"
+            style={{
+              transform: `translate(${cursor.x - 4}px, ${cursor.y - 4}px)`,
+              opacity: cursor.shown ? 1 : 0,
+              transition: "transform 800ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms ease",
+            }}
+          >
+            {cursor.clicking && (
+              <span className="absolute -left-3 -top-3 h-6 w-6 animate-ping rounded-full" style={{ background: "hsl(250 76% 63% / 0.45)" }} />
+            )}
+            <MousePointer2
+              className="h-[22px] w-[22px] drop-shadow-[0_2px_4px_rgba(0,0,0,0.3)]"
+              style={{ transform: cursor.clicking ? "scale(0.85)" : "scale(1)", transformOrigin: "top left", transition: "transform 120ms ease" }}
+              fill="hsl(220 15% 8%)"
+              stroke="#fff"
+              strokeWidth={1.5}
+            />
+          </div>
+        )}
       </div>
     </div>
   );
