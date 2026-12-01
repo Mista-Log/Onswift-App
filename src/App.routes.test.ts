@@ -4,8 +4,12 @@
  * lazy imports straight out of App.tsx, so new routes are covered without updating a list, and checks
  * each one loads and exposes a component under the name App.tsx asks for.
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import appSource from "./App.tsx?raw";
+
+// The admin and blog pages import the Supabase client, which throws at import time without
+// VITE_SUPABASE_* (CI has no .env). This test only loads modules, so a stub client is enough.
+vi.mock("@/lib/supabase", () => ({ supabase: {} }));
 
 const pageModules = import.meta.glob("./pages/**/*.tsx");
 
