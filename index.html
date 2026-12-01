@@ -11,6 +11,10 @@
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#000000" />
     <link rel="canonical" href="https://www.onswift.org" />
+    <!-- Navbar logo (mobile LCP element): fetch it before the app JS renders it. Mobile shows the
+         mark, md+ the wordmark; media queries match Landing.tsx so each screen preloads only its own. -->
+    <link rel="preload" as="image" href="/onswift%20logo.png" media="(max-width: 767px)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/onswift-logo-white.webp" media="(min-width: 768px)" fetchpriority="high" />
 
     <!-- Fonts: <link> instead of a CSS @import so they download in parallel with the app CSS -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -29,7 +33,6 @@
     <meta property="og:site_name" content="OnSwift" />
     <meta property="og:title" content="OnSwift - AI-Powered Agency Operations Platform" />
     <meta property="og:description" content="The smarter alternative to Notion and ClickUp. Built for creators scaling to agency operators. Manage projects, teams, and workflows all in one place." />
-    <meta name="twitter:image" content="/og-i mage.png" />
     <meta property="og:image" content="https://www.onswift.org/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

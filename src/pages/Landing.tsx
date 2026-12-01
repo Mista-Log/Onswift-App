@@ -151,12 +151,19 @@ const Navigation = () => {
         }`}
       >
         <a href="#top" className="flex items-center">
-          <img
-            src="/onswift-logo-white.png"
-            alt="OnSwift"
-            className="h-7 w-auto transition-[filter] duration-300"
-            style={{ filter: onDark ? 'none' : 'brightness(0)' }}
-          />
+          {/* Mark only on mobile, full wordmark from md up (where the nav links appear).
+              <picture> makes the browser download just the one that matches the screen. */}
+          <picture>
+            <source media="(min-width: 768px)" srcSet="/onswift-logo-white.webp" width={120} height={28} />
+            <img
+              src="/onswift%20logo.png"
+              alt="OnSwift"
+              width={32}
+              height={28}
+              className="h-7 w-auto transition-[filter] duration-300"
+              style={{ filter: onDark ? 'none' : 'brightness(0)' }}
+            />
+          </picture>
         </a>
 
         <div className="hidden items-center gap-8 md:flex">
@@ -258,7 +265,7 @@ const HeroSection = () => {
 
       <div className="relative z-10 mx-auto mt-3 max-w-5xl px-6 md:mt-40">
         {/* Each line rises from under its own mask edge, with a soft bounce. */}
-        <h1 className="mb-6 font-instrument-serif text-3xl leading-[1.1] text-white sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl">
+        <h1 className="mb-6 font-instrument-serif text-[2.5rem] leading-[1.1] text-white sm:text-5xl md:text-5xl lg:text-6xl xl:text-7xl">
           <span className="reveal-item reveal-mask" data-reveal-item data-reveal-delay="150">
             <span>Run Your Service Business</span>
           </span>
@@ -307,6 +314,16 @@ const HeroSection = () => {
         data-reveal-delay="1600"
       >
         <div className="relative">
+          {/* "Live demo" pill straddling the frame's top edge, so people know the mock is clickable */}
+          <div className="pointer-events-none absolute left-1/2 top-0 z-20 -translate-x-1/2 -translate-y-1/2">
+            <span className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/30 bg-[#1a1033]/80 px-3 py-1 text-[11px] font-medium text-white shadow-lg backdrop-blur sm:px-4 sm:py-1.5 sm:text-xs">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              Live demo
+            </span>
+          </div>
           <div
             className="relative overflow-hidden rounded-2xl border border-white/40"
             style={{
@@ -487,27 +504,27 @@ const FeaturesSection = () => {
     {
       title: 'Your Team, Organized',
       description: 'Invite staff and freelancers with one link. Everyone sees exactly the work assigned to them, nothing more.',
-      image: '/assets/feature-talent-matching.png',
+      image: '/assets/feature-talent-matching.webp',
     },
     {
       title: 'AI Agent',
       description: 'Ask in plain English. It sets up projects, assigns tasks and chases updates, and checks with you before it changes anything.',
-      image: '/assets/feature-auto-pm.png',
+      image: '/assets/feature-auto-pm.webp',
     },
     {
       title: 'Approvals, Built In',
       description: 'Deliverables are submitted, reviewed and approved in one place, with every revision on record.',
-      image: '/assets/feature-quality-control.png',
+      image: '/assets/feature-quality-control.webp',
     },
     {
       title: 'Founder Dashboard & Analytics',
       description: 'Delivery, workload and project health at a glance, so you catch slippage before your client does.',
-      image: '/assets/feature-scale.png',
+      image: '/assets/feature-scale.webp',
     },
     {
       title: 'Client Portal',
       description: 'Clients onboard through your own forms, follow progress live and message you directly. No more status-update emails.',
-      image: '/assets/feature-communication.png',
+      image: '/assets/feature-communication.webp',
       // imageClassName: 'object-contain object-center',
       // imageWrapClassName: 'flex items-center justify-center',
     },
@@ -539,7 +556,7 @@ const FeaturesSection = () => {
           {features.slice(0, 3).map((f) => (
             <div key={f.title} className="glass-card-feature flex flex-col overflow-hidden rounded-xl p-0">
               <div className={`overflow-hidden bg-white p-4 ${f.imageWrapClassName ?? ''}`}>
-                <img src={f.image} alt={f.title} className={`h-auto w-full ${f.imageClassName ?? ''}`} />
+                <img src={f.image} alt={f.title} loading="lazy" decoding="async" className={`h-auto w-full ${f.imageClassName ?? ''}`} />
               </div>
               <div className="p-6">
                 <h3 className="mb-2 text-2xl font-instrument-serif font-normal text-black">{f.title}</h3>
@@ -554,7 +571,7 @@ const FeaturesSection = () => {
           {features.slice(3).map((f) => (
             <div key={f.title} className="glass-card-feature flex flex-col overflow-hidden rounded-xl p-0">
               <div className={`overflow-hidden bg-white p-4 ${f.imageWrapClassName ?? ''}`}>
-                <img src={f.image} alt={f.title} className={`h-auto w-full ${f.imageClassName ?? ''}`} />
+                <img src={f.image} alt={f.title} loading="lazy" decoding="async" className={`h-auto w-full ${f.imageClassName ?? ''}`} />
               </div>
               <div className="p-6">
                 <h3 className="mb-2 text-2xl font-instrument-serif font-normal text-black">{f.title}</h3>
@@ -581,7 +598,7 @@ const HowItWorksSection = () => {
         'Send clients a branded onboarding form',
         
       ],
-      image: '/assets/feature-invite.png',
+      image: '/assets/feature-invite.webp',
       imageLeft: false,
     },
     {
@@ -593,7 +610,7 @@ const HowItWorksSection = () => {
         'Files and docs right where the project lives',
         'An AI agent that handles the follow-ups',
       ],
-      image: '/assets/feature-project-dashboard.png',
+      image: '/assets/feature-project-dashboard.webp',
       imageLeft: true,
     },
     {
@@ -605,7 +622,7 @@ const HowItWorksSection = () => {
         'Review and approve deliverables in one place',
         'Analytics on delivery and team performance',
       ],
-      image: '/assets/feature-deadliner.png',
+      image: '/assets/feature-deadliner.webp',
       imageLeft: false,
     },
   ];
@@ -647,7 +664,7 @@ const HowItWorksSection = () => {
         <div className="mb-14 text-center" data-reveal>
           <SectionBadge>How it Works</SectionBadge>
           <h2 className="mt-5 text-4xl font-instrument-serif font-normal text-black md:text-5xl lg:text-6xl">
-            From Kickoff to Client Approval, <br />in One <SerifAccent>Flow</SerifAccent>.
+            From Kickoff to Client Approval, <br />in  <SerifAccent>One Flow</SerifAccent>.
           </h2>
         </div>
 
@@ -685,7 +702,7 @@ const HowItWorksSection = () => {
                 </div>
                 {/* Screenshot */}
                 <div className="w-full overflow-hidden rounded-2xl lg:w-[55%]">
-                  <img src={step.image} alt={step.title} className="h-auto w-full object-cover" />
+                  <img src={step.image} alt={step.title} loading="lazy" decoding="async" className="h-auto w-full object-cover" />
                 </div>
               </div>
             </div>
@@ -704,25 +721,25 @@ const CreatorToolsSection = () => {
       id: "creators",
       title: 'For Creators & Founders',
       description: 'Run every project, person and client from one dashboard, from a one-person studio to a 50-person agency. Delegate with confidence and get your evenings back.',
-      image: '/assets/feature-blur.png',
+      image: '/assets/feature-blur.webp',
     },
     {
       id: "teams",
       title: "For Your Team",
       description: "Staff and freelancers, local or remote, get a clear list of what's theirs, when it's due and where the files are. Less pinging, more doing.",
-      image: '/assets/feature-soup.png',
+      image: '/assets/feature-soup.webp',
     },
     {
       id: "clients",
       title: "For Your Clients",
       description: "A professional portal to onboard, follow progress, review work and talk to you. Clients feel looked after without chasing you for updates.",
-      image: "/assets/feature-client-portal.png",
+      image: "/assets/feature-client-portal.webp",
     },
     {
       id: "consultants",
       title: "For Coaches & Consultants",
       description: "Deliver a premium client experience with the back office of a much larger firm, without hiring an operations manager.",
-      image: '/assets/feature-coaching-d.png',
+      image: '/assets/feature-coaching-d.webp',
     },
   ];
 
@@ -765,7 +782,7 @@ const CreatorToolsSection = () => {
                 <p className="mb-4 text-sm leading-relaxed text-gray-600">{card.description}</p>
               </div>
               <div className="overflow-hidden bg-white p-4">
-                <img src={card.image} alt={card.title} className="h-auto w-full object-contain" />
+                <img src={card.image} alt={card.title} loading="lazy" decoding="async" className="h-auto w-full object-contain" />
               </div>
             </div>
           ))}
@@ -783,19 +800,19 @@ const TestimonialsSection = () => {
   quote: 'Before this, I was constantly putting out fires. Now I have full visibility into every client and project we crossed 6 figures and I finally feel in control of the agency.',
   author: 'Daniel Araromi',
   role: 'CEO, Overbooked',
-  avatar: '/assets/testimony-auth/daniel-araromi.png',
+  avatar: '/assets/testimony-auth/daniel-araromi.webp',
 },
 {
   quote: 'Managing capital and client relationships at the same time was overwhelming. This gave us the structure to scale without dropping the ball on either side.',
   author: 'Clinkton Okhai',
   role: 'CEO, Mathetes Capital',
-  avatar: '/assets/testimony-auth/clinkton-okhai.png',
+  avatar: '/assets/testimony-auth/clinkton-okhai.webp',
 },
 {
   quote: 'I used to run everything in my head. Now the whole team knows what to do, when to do it, and nothing slips through the cracks. Game changer for a growing agency.',
   author: 'Caleb Benson',
   role: 'CEO, Aency E',
-  avatar: '/assets/testimony-auth/caleb-benson.png',
+  avatar: '/assets/testimony-auth/caleb-benson.webp',
 },
   ];
 
@@ -848,7 +865,7 @@ const TestimonialsSection = () => {
                 </blockquote>
 
                 <figcaption className="relative mt-10 flex items-center gap-4">
-                  <img src={t.avatar} alt={t.author} className="h-9 w-9 shrink-0 rounded-full object-cover" />
+                  <img src={t.avatar} alt={t.author} width={36} height={36} loading="lazy" decoding="async" className="h-9 w-9 shrink-0 rounded-full object-cover" />
                   <span className={`h-9 w-px ${accent ? 'bg-white/30' : 'bg-black/10'}`} aria-hidden="true" />
                   <span>
                     <span className={`block text-sm font-semibold ${accent ? 'text-white' : 'text-black'}`}>{t.author}</span>
@@ -982,7 +999,7 @@ const Footer = () => (
       <div className="grid grid-cols-1 gap-12 md:grid-cols-4">
         {/* Col 1: Logo + tagline */}
         <div>
-          <img src="/onswift-logo-white.png" alt="OnSwift" className="mb-4 h-7 w-auto" style={{ filter: 'brightness(0)' }} />
+          <img src="/onswift-logo-white.webp" alt="OnSwift" width={120} height={28} loading="lazy" className="mb-4 h-7 w-auto" style={{ filter: 'brightness(0)' }} />
           <p className="text-sm leading-relaxed text-gray-600">
             The operating system for service businesses. Projects, team and clients in one calm
             workspace, with an AI agent that keeps it all moving.
