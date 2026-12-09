@@ -14,7 +14,7 @@ export default {
     },
     extend: {
       fontFamily: {
-        "instrument-serif": ['"Instrument Serif"', "serif"], // landing page hero headline only
+        tinos: ["Tinos", "serif"], // landing hero headline accent
         digital: ['"DSEG7 Classic"', "ui-monospace", "monospace"], // 7-segment LCD digits (deadline countdown)
         sans: [
           "Poppins",

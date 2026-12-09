@@ -1,0 +1,44 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="1412" height="1126" viewBox="0 0 1412 1126" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Hero background / hills" clip-path="url(#clip0_2005_15)">
+<path id="Vector" d="M1412 0H0V1126H1412V0Z" fill="url(#paint0_linear_2005_15)"/>
+<path id="Vector_2" d="M706 972.455C846.802 972.455 960.944 853.297 960.944 706.309C960.944 559.321 846.802 440.164 706 440.164C565.198 440.164 451.056 559.321 451.056 706.309C451.056 853.297 565.198 972.455 706 972.455Z" fill="url(#paint1_radial_2005_15)"/>
+<path id="Vector_3" d="M0 716.545C137.278 665.364 245.139 685.836 372.611 639.773C460.861 609.064 549.111 655.127 647.167 629.536C755.028 598.827 843.278 573.236 960.944 619.3C1068.81 660.245 1176.67 614.182 1274.72 629.536C1343.36 639.773 1382.58 629.536 1412 624.418V1126H0V716.545Z" fill="url(#paint2_linear_2005_15)"/>
+<path id="Vector_4" d="M0 808.673C176.5 752.373 323.583 788.2 490.278 757.491C676.583 721.664 804.056 783.082 980.556 762.609C1147.25 742.136 1274.72 767.727 1412 742.136V1126H0V808.673Z" fill="url(#paint3_linear_2005_15)"/>
+<path id="Vector_5" d="M0 900.8C215.722 849.618 421.639 900.8 637.361 878.28C853.083 855.76 1039.39 911.036 1235.5 878.28C1323.75 863.949 1372.78 870.091 1412 865.996V1126H0V900.8Z" fill="url(#paint4_linear_2005_15)"/>
+<path id="Vector_6" d="M0 1003.16C294.167 962.218 588.333 1008.28 882.5 987.809C1117.83 972.455 1274.72 994.975 1412 978.596V1126H0V1003.16Z" fill="url(#paint5_linear_2005_15)" fill-opacity="0.85"/>
+<path id="Vector_7" opacity="0.55" d="M1019.78 563C1024.35 558.905 1028.93 558.905 1033.51 563C1038.08 558.905 1042.66 558.905 1047.23 563M1078.61 530.244C1081.88 527.514 1085.15 527.514 1088.42 530.244C1091.69 527.514 1094.95 527.514 1098.22 530.244M323.583 583.473C327.506 580.061 331.428 580.061 335.35 583.473C339.272 580.061 343.194 580.061 347.117 583.473" stroke-width="1.60298" stroke-linecap="round" stroke="#8C76E4"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_2005_15" x1="0" y1="0" x2="0" y2="1126" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EFEAFF"/>
+<stop offset="0.3" stop-color="#F7F3FF"/>
+<stop offset="0.52" stop-color="#EAFBF5"/>
+<stop offset="0.7" stop-color="#F3EEFF"/>
+<stop offset="1" stop-color="#E9E3FF"/>
+</linearGradient>
+<radialGradient id="paint1_radial_2005_15" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(706 706.309) scale(254.944 266.145)">
+<stop stop-color="#DDF8EE"/>
+<stop offset="0.4" stop-color="#DDF8EE" stop-opacity="0.6"/>
+<stop offset="1" stop-color="#DDF8EE" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="paint2_linear_2005_15" x1="0" y1="594.153" x2="0" y2="1126" gradientUnits="userSpaceOnUse">
+<stop stop-color="#DCD3FB"/>
+<stop offset="1" stop-color="#EDE8FF"/>
+</linearGradient>
+<linearGradient id="paint3_linear_2005_15" x1="0" y1="742.136" x2="0" y2="1126" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C4B6F6"/>
+<stop offset="1" stop-color="#E2DAFD"/>
+</linearGradient>
+<linearGradient id="paint4_linear_2005_15" x1="0" y1="865.996" x2="0" y2="1126" gradientUnits="userSpaceOnUse">
+<stop stop-color="#A895EE"/>
+<stop offset="1" stop-color="#CBBEF8"/>
+</linearGradient>
+<linearGradient id="paint5_linear_2005_15" x1="0" y1="978.596" x2="0" y2="1126" gradientUnits="userSpaceOnUse">
+<stop stop-color="#8C76E4"/>
+<stop offset="1" stop-color="#7159E8"/>
+</linearGradient>
+<clipPath id="clip0_2005_15">
+<rect width="1412" height="1126" fill="white"/>
+</clipPath>
+</defs>
+</svg>

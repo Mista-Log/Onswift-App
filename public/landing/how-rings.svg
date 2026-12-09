@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="538" height="500" viewBox="0 0 538 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Rings" clip-path="url(#clip0_2014_4)">
+<path id="Vector" d="M339 275C339 313.66 307.66 345 269 345C230.34 345 199 313.66 199 275C199 236.34 230.34 205 269 205C307.66 205 339 236.34 339 275Z" stroke="#7159E8" stroke-opacity="0.09"/>
+<path id="Vector_2" d="M409 275C409 352.32 346.32 415 269 415C191.68 415 129 352.32 129 275C129 197.68 191.68 135 269 135C346.32 135 409 197.68 409 275Z" stroke="#7159E8" stroke-opacity="0.09"/>
+<path id="Vector_3" d="M479 275C479 390.98 384.98 485 269 485C153.02 485 59 390.98 59 275C59 159.02 153.02 65 269 65C384.98 65 479 159.02 479 275Z" stroke="#7159E8" stroke-opacity="0.09"/>
+<path id="Vector_4" d="M549 275C549 429.64 423.64 555 269 555C114.36 555 -11 429.64 -11 275C-11 120.36 114.36 -5 269 -5C423.64 -5 549 120.36 549 275Z" stroke="#7159E8" stroke-opacity="0.09"/>
+</g>
+<defs>
+<clipPath id="clip0_2014_4">
+<rect width="538" height="500" fill="white"/>
+</clipPath>
+</defs>
+</svg>

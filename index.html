@@ -11,17 +11,15 @@
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#000000" />
     <link rel="canonical" href="https://www.onswift.org" />
-    <!-- Navbar logo (mobile LCP element): fetch it before the app JS renders it. Mobile shows the
-         mark, md+ the wordmark; media queries match Landing.tsx so each screen preloads only its own. -->
-    <link rel="preload" as="image" href="/onswift%20logo.png" media="(max-width: 767px)" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" href="/onswift-logo-white.webp" media="(min-width: 768px)" fetchpriority="high" />
+    <!-- Landing nav logo mark: fetch it before the app JS renders it. -->
+    <link rel="preload" as="image" type="image/svg+xml" href="/landing/logo-mark.svg" />
 
     <!-- Fonts: <link> instead of a CSS @import so they download in parallel with the app CSS -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk&family=Tinos:ital@1&display=swap"
     />
 
     <!-- Keywords -->
@@ -147,21 +145,68 @@
       </div>
       <!-- Same words as src/pages/Landing.tsx: keep them in sync when the landing copy changes. -->
       <main class="boot-seo">
-        <h1>Run Your Service Business With Ease</h1>
-        <p>OnSwift is the operating system for service businesses. You run the projects, your team delivers, your clients follow along, and an AI agent handles the busywork in between.</p>
+        <h1>Run Your Agency Without the Chaos.</h1>
+        <p>Onboard clients, plan projects, manage your team, and deliver on time in one place, with an AI ops manager that keeps the work moving.</p>
+        <p>Free plan forever · No card needed · Set up in minutes</p>
         <p><a href="/get-started">Get started free</a> · <a href="/login">Log in</a> · <a href="/blog">Blog</a></p>
-        <h2>One Workspace That Has Every Moving Part</h2>
-        <h3>Your Team, Organized</h3>
-        <p>Invite staff and freelancers with one link. Everyone sees exactly the work assigned to them, nothing more.</p>
-        <h3>AI Agent</h3>
-        <p>Ask in plain English. It sets up projects, assigns tasks and chases updates, and checks with you before it changes anything.</p>
-        <h3>Approvals, Built In</h3>
-        <p>Deliverables are submitted, reviewed and approved in one place, with every revision on record.</p>
-        <h3>Founder Dashboard &amp; Analytics</h3>
-        <p>Delivery, workload and project health at a glance, so you catch slippage before your client does.</p>
-        <h3>Client Portal</h3>
-        <p>Clients onboard through your own forms, follow progress live and message you directly. No more status-update emails.</p>
-        <h2>Questions, Answered</h2>
+        <h2>You didn’t start an agency to become a full-time project manager.</h2>
+        <p>But somehow your phone became the project tool. Here’s a normal Tuesday, with and without OnSwift.</p>
+        <h2>Know what’s happening, without asking anyone.</h2>
+        <p>Built around how agencies actually work, from the first client call to the final sign-off.</p>
+        <h3>AI Ops Manager</h3>
+        <p>Turns any project into tasks, assigns them to the right people, and follows up for you.</p>
+        <h3>Know Your Team</h3>
+        <p>See who’s available, who’s busy, and who’s carrying the agency this month.</p>
+        <h3>Daily Task Alerts</h3>
+        <p>Every morning, everyone knows exactly what needs attention. Nothing slips.</p>
+        <h3>Project Health, at a Glance</h3>
+        <p>Know which projects are perfect, which need work, and which haven’t started, then get a report in one line.</p>
+        <h3>Client Portals</h3>
+        <p>Each client gets a premium space for updates, files, and approvals.</p>
+        <h2>Describe the project. OnSwift plans it for you.</h2>
+        <h3>Breaks projects into tasks</h3>
+        <p>Describe the work in plain English. Get a full plan in seconds.</p>
+        <h3>Assigns by skill and capacity</h3>
+        <p>The right person gets the right task, without you playing traffic cop.</p>
+        <h3>Follows up automatically</h3>
+        <p>Reminders go out before deadlines slip, so you never chase anyone again.</p>
+        <h2>Every tool your agency needs. One place.</h2>
+        <p>Stop paying for five apps that don’t talk to each other. Everything below lives in one workspace.</p>
+        <ul>
+          <li>Project Manager: boards, timelines, and calendars for every client project.</li>
+          <li>Task Manager: clear owners and due dates on every task.</li>
+          <li>AI Ops Manager: plans, assigns, and follows up for you.</li>
+          <li>Client Portal: a branded space for each client’s progress and files.</li>
+          <li>Chat &amp; Messaging: team and client conversations, tied to the work.</li>
+          <li>Deadline Tracker: early warnings before anything goes overdue.</li>
+          <li>Docs &amp; Spreadsheets: SOPs, briefs, and sheets next to the work.</li>
+          <li>Forms: collect briefs and onboarding info automatically.</li>
+          <li>Team Insights: see who’s delivering and where work is stuck.</li>
+        </ul>
+        <h2>Cancel five subscriptions. Keep one.</h2>
+        <p>Projects in one app. Chats on WhatsApp. Files in Drive. Client forms somewhere else. Your team loses hours every week just looking for things.</p>
+        <p>OnSwift puts all of it in one place, so nobody asks “where is that file?” again.</p>
+        <h2>From new client to happy client.</h2>
+        <h3>Onboard the client</h3>
+        <p>A branded portal, welcome form, and kickoff call, set up for you.</p>
+        <h3>Let AI plan the work</h3>
+        <p>Tasks, owners, and timelines, created and assigned in seconds.</p>
+        <h3>Keep the team on track</h3>
+        <p>Daily check-ins and automatic reminders, so you never chase anyone.</p>
+        <h3>Deliver and get approval</h3>
+        <p>Track progress live and collect client sign-off in one place.</p>
+        <h2>Start free. Pay as you grow.</h2>
+        <p>Paid plans include a 14 day free trial. Save 20% with yearly billing: Basic $144/year, Pro $432/year.</p>
+        <h3>Free: $0/month</h3>
+        <p>For founders getting organized. Up to 3 team members, project and task manager, deadline tracker, docs and file organizer, team chat, daily task alerts.</p>
+        <h3>Basic: $15/month</h3>
+        <p>For small agencies of 3 to 10. Up to 10 team members, everything in Free, client portal for every client, forms and spreadsheets, client chat and messaging, team performance view, priority support.</p>
+        <h3>Pro: $45/month</h3>
+        <p>For agencies of 10 to 50. Up to 50 team members, everything in Basic, AI operations manager, advanced team insights, founder dashboard, dedicated onboarding call.</p>
+        <h3>Enterprise</h3>
+        <p>For agencies with 50+ people or custom needs.</p>
+        <h2>Founders who got their time back.</h2>
+        <h2>Questions, answered.</h2>
         <h3>Is this just another project management tool?</h3>
         <p>No. Project tools stop at tasks. OnSwift runs the whole service business: your team, your client portal, onboarding forms, approvals, files, chat and analytics, with an AI agent working across all of it.</p>
         <h3>Who is OnSwift for?</h3>
@@ -174,8 +219,8 @@
         <p>Yes. Invite staff and freelancers with a link and they’re in. Everyone sees just the work assigned to them.</p>
         <h3>How long does it take to set up?</h3>
         <p>Most founders are up and running in under 30 minutes. No technical skills needed: if you can use WhatsApp, you can use OnSwift.</p>
-        <h2>Stop Being the Bottleneck</h2>
-        <p>Bring your projects, your team and your clients into one calm workspace. Set up in minutes. Free to start.</p>
+        <h2>Stop running your agency from your head.</h2>
+        <p>Get your projects, team, and clients in one place this week. Free to start, no card needed.</p>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>
