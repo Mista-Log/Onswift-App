@@ -1,0 +1,31 @@
+<svg width="80" height="290" viewBox="0 0 80 290" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Dots that travel along stack-flow-lines.svg into the OnSwift card. Sits exactly on top of it. -->
+<style>@media (prefers-reduced-motion: reduce) { .dot { display: none; } }</style>
+<defs>
+  <path id="r1" d="M0 28 C28 32 42 120 80 145"/>
+  <path id="r2" d="M10 86 C40 86 50 145 80 145"/>
+  <path id="r3" d="M0 145 H80"/>
+  <path id="r4" d="M10 204 C40 204 50 145 80 145"/>
+  <path id="r5" d="M0 262 C28 258 42 170 80 145"/>
+</defs>
+<circle class="dot" r="3" fill="#7159E8" opacity="0">
+  <animateMotion dur="2.4s" begin="0s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion>
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="2.4s" begin="0s" repeatCount="indefinite"/>
+</circle>
+<circle class="dot" r="3" fill="#18C9A3" opacity="0">
+  <animateMotion dur="2.4s" begin="0.5s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion>
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="2.4s" begin="0.5s" repeatCount="indefinite"/>
+</circle>
+<circle class="dot" r="3" fill="#7159E8" opacity="0">
+  <animateMotion dur="2.4s" begin="1s" repeatCount="indefinite"><mpath href="#r3"/></animateMotion>
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="2.4s" begin="1s" repeatCount="indefinite"/>
+</circle>
+<circle class="dot" r="3" fill="#18C9A3" opacity="0">
+  <animateMotion dur="2.4s" begin="1.5s" repeatCount="indefinite"><mpath href="#r4"/></animateMotion>
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="2.4s" begin="1.5s" repeatCount="indefinite"/>
+</circle>
+<circle class="dot" r="3" fill="#7159E8" opacity="0">
+  <animateMotion dur="2.4s" begin="2s" repeatCount="indefinite"><mpath href="#r5"/></animateMotion>
+  <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" dur="2.4s" begin="2s" repeatCount="indefinite"/>
+</circle>
+</svg>

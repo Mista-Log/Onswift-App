@@ -1,4 +1,4 @@
-/* Google Fonts (Inter, Space Grotesk, Instrument Serif) load from <link> tags in index.html. */
+/* Google Fonts (Inter, Space Grotesk, Tinos) load from <link> tags in index.html. */
 
 /* 7-segment LCD digits for the deadline countdown (DSEG7, SIL OFL 1.1 — see public/fonts/DSEG-LICENSE.txt) */
 @font-face {
@@ -255,20 +255,6 @@
     color: hsl(270 95% 75%);
   }
 
-  .glass-card-feature {
-    background-color: #fafafa;
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    border-radius: 1rem;
-    transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  }
-
-  .glass-card-feature:hover {
-    border-color: rgba(124, 92, 232, 0.4);
-    transform: translateY(-0.5rem);
-    box-shadow: 0 16px 32px rgba(124, 92, 232, 0.16);
-  }
-
   .glass-card-usecase {
     position: relative;
     overflow: hidden;
@@ -355,108 +341,6 @@
   100% {
     opacity: 1;
     translate: 0 0;
-  }
-}
-
-/* Hero heading lines push out from under a mask edge. The line clips; its inner span moves. */
-.reveal-mask {
-  display: block;
-  overflow: hidden;
-  /* Room for descenders and the italic overhang so the mask doesn't crop glyphs. */
-  padding: 0 0.12em 0.14em;
-  margin: 0 -0.12em -0.14em;
-}
-
-.reveal-mask > span {
-  display: inline-block;
-}
-
-.reveal-mask.reveal-item:not(.is-visible) {
-  opacity: 1;
-  translate: none;
-}
-
-.reveal-mask.reveal-item:not(.is-visible) > span {
-  translate: 0 calc(var(--reveal-from) * 110%);
-}
-
-.reveal-mask.reveal-item.is-visible {
-  animation: none;
-}
-
-.reveal-mask.reveal-item.is-visible > span {
-  animation: revealFromMask 1.8s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay) both;
-}
-
-@keyframes revealFromMask {
-  0% {
-    translate: 0 calc(var(--reveal-from) * 110%);
-  }
-  58% {
-    translate: 0 calc(var(--reveal-from) * -6%);
-  }
-  80% {
-    translate: 0 calc(var(--reveal-from) * 1.5%);
-  }
-  100% {
-    translate: 0 0;
-  }
-}
-
-/* ─── Landing: light skimming the dashboard border ───────────────────────────
-   Two comets 180deg apart travel around the border. A conic gradient spins via the
-   animatable --ring-angle; the mask keeps only a thin ring of it. The glow layer is
-   the same ring blurred (the blur sits on the wrapper so the mask doesn't clip it). */
-@property --ring-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-.hero-ring {
-  position: absolute;
-  inset: -1px;
-  border-radius: calc(1rem + 1px);
-  padding: 2px;
-  pointer-events: none;
-  /* Violet tail into a white-hot head: the violet reads on the dashboard's white edge,
-     the white reads on the violet hero. */
-  background: conic-gradient(
-    from var(--ring-angle),
-    transparent 0deg,
-    rgba(139, 108, 240, 0) 8deg,
-    rgba(139, 108, 240, 0.85) 40deg,
-    rgba(196, 181, 253, 1) 54deg,
-    rgba(255, 255, 255, 1) 60deg,
-    transparent 66deg,
-    transparent 188deg,
-    rgba(139, 108, 240, 0.85) 220deg,
-    rgba(196, 181, 253, 1) 234deg,
-    rgba(255, 255, 255, 1) 240deg,
-    transparent 246deg,
-    transparent 360deg
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  animation: ringSpin 9s linear infinite;
-}
-
-.hero-ring-glow {
-  position: absolute;
-  inset: -14px;
-  pointer-events: none;
-  filter: blur(14px);
-}
-
-.hero-ring-glow > .hero-ring {
-  inset: 6px;
-  padding: 10px;
-}
-
-@keyframes ringSpin {
-  to {
-    --ring-angle: 360deg;
   }
 }
 
@@ -640,56 +524,45 @@
   }
 }
 
-/* ─── Landing: How-it-works card stack ─────────────────────────────────────────
-   A card that has just pinned settles with a small give; covered cards recede. */
-.how-card {
-  transform-origin: 50% 0;
-  transition: scale 0.6s cubic-bezier(0.34, 1.4, 0.64, 1), filter 0.6s ease;
+/* ─── Landing: How-it-works step timer ────────────────────────────────────────
+   Fills the active step's bar while the steps auto-advance. */
+.how-progress {
+  width: 0;
+  animation: howProgress linear forwards;
 }
 
-.how-card.is-stuck {
-  animation: howCardSettle 0.7s cubic-bezier(0.34, 1.4, 0.64, 1);
+/* Hold the timer (and so the auto-slide) while the section is off screen or under the pointer.
+   Hover only counts on real pointers: a tap on a phone would otherwise leave it paused. */
+.how-stage.is-paused .how-progress {
+  animation-play-state: paused;
 }
 
-.how-card.is-covered {
-  scale: 0.96;
-  filter: brightness(0.94);
-}
-
-@keyframes howCardSettle {
-  0% {
-    translate: 0 10px;
+@media (hover: hover) {
+  .how-stage:hover .how-progress {
+    animation-play-state: paused;
   }
-  55% {
-    translate: 0 -3px;
-  }
-  100% {
-    translate: 0 0;
+}
+
+@keyframes howProgress {
+  to {
+    width: 100%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-cta-split > *,
-  .how-card {
+  .hero-cta-split > * {
     translate: none !important;
     scale: none !important;
     animation: none !important;
   }
 
-  .reveal-item:not(.is-visible),
-  .reveal-mask.reveal-item:not(.is-visible) > span {
+  .reveal-item:not(.is-visible) {
     opacity: 1;
     translate: none;
   }
 
-  .reveal-item.is-visible,
-  .reveal-mask.reveal-item.is-visible > span {
+  .reveal-item.is-visible {
     animation: none;
-  }
-
-  .hero-ring {
-    animation: none;
-    --ring-angle: 135deg;
   }
 }
 
