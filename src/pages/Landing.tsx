@@ -78,6 +78,7 @@ const Navigation = () => {
     { label: 'Pricing', href: '#pricing' },
     { label: 'Stories', href: '#testimonials' },
     { label: 'FAQ', href: '#faq' },
+    { label: 'Blog', href: '/blog' },
   ];
 
   const ctaColor = 'bg-[#0e0b1f] text-white hover:bg-[#5b3fc4]';
