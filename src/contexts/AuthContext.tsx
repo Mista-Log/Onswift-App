@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { publicFetch, secureFetch } from '@/api/apiClient'; // Import both
+import { publicFetch, secureFetch, userErrorMessage } from '@/api/apiClient'; // Import both
 import posthog from 'posthog-js';
 import { clearAllCache } from '@/lib/cache';
 
@@ -185,7 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       return { success: true };
     } catch (error: any) {
-      return { success: false, error: error.message };
+      return { success: false, error: userErrorMessage(error, "Something went wrong. Please try again.") };
     }
   };
 
@@ -236,7 +236,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       return { success: true };
     } catch (error: any) {
-      return { success: false, error: error.message };
+      return { success: false, error: userErrorMessage(error, "Something went wrong. Please try again.") };
     }
   };
 
@@ -271,7 +271,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       return { success: true };
     } catch (error: any) {
-      return { success: false, error: error.message };
+      return { success: false, error: userErrorMessage(error, "Something went wrong. Please try again.") };
     }
   };
 
@@ -298,7 +298,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       return { success: true };
     } catch (error: any) {
-      return { success: false, error: error.message };
+      return { success: false, error: userErrorMessage(error, "Something went wrong. Please try again.") };
     }
   };
 

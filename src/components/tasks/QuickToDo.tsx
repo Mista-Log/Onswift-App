@@ -123,18 +123,12 @@ export function QuickToDo({ variant }: QuickToDoProps) {
     fetchTasksRef.current();
   }, []);
 
-  // When the server answers a queued change: quietly refresh on success; on rejection say so.
+  // When the server answers a queued change: quietly refresh (the queue itself tells the user
+  // why a change didn't go through, on whatever page they're on).
   const syncRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     return onSyncResult((result) => {
-      if (!result.ok) {
-        feedbackError();
-        toast.error(
-          result.httpStatus === 403
-            ? "You don't have permission to change that task."
-            : "Couldn't save that change, so it was undone."
-        );
-      }
+      if (!result.ok) feedbackError();
       if (syncRefreshTimer.current) clearTimeout(syncRefreshTimer.current);
       syncRefreshTimer.current = setTimeout(() => void fetchTasksRef.current(true), 400);
     });
@@ -163,9 +157,10 @@ export function QuickToDo({ variant }: QuickToDoProps) {
     taskId: string,
     newStatus: "planning" | "in-progress" | "completed",
   ) => {
+    const current = personalTasks.find((t) => t.id === taskId);
     setPersonalTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)));
     (newStatus === "completed" ? feedbackSuccess : feedbackSwipe)();
-    queueStatusChange("personal", taskId, newStatus);
+    queueStatusChange("personal", taskId, newStatus, { from: current?.status, label: current?.name });
   };
 
   const personalLabel = (task: PersonalTask) =>
@@ -197,7 +192,7 @@ export function QuickToDo({ variant }: QuickToDoProps) {
     }
     setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)));
     feedbackSwipe();
-    queueStatusChange("task", taskId, newStatus);
+    queueStatusChange("task", taskId, newStatus, { from: current?.status, label: current?.name });
   };
 
   // "Yes, I have a deliverable" → go add it (creator approval will complete the task).
@@ -215,9 +210,10 @@ export function QuickToDo({ variant }: QuickToDoProps) {
     setGateTaskId(null);
 
     if (isCreator) {
+      const current = tasks.find((t) => t.id === id);
       setTasks((prev) => prev.map((t) => (t.id === id ? { ...t, status: "completed" } : t)));
       feedbackSuccess();
-      queueStatusChange("task", id, "completed");
+      queueStatusChange("task", id, "completed", { from: current?.status, label: current?.name });
       return;
     }
 

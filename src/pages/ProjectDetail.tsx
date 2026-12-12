@@ -245,18 +245,12 @@ export default function ProjectDetail() {
   };
 
   // When the server answers a queued status change: refresh quietly on success (recurring tasks may
-  // have spawned a new one, project counts changed); on rejection tell the user and restore the truth.
+  // have spawned a new one, project counts changed); on rejection restore the truth (the queue
+  // itself tells the user why, on whatever page they're on).
   const syncRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     return onSyncResult((result) => {
-      if (!result.ok) {
-        feedbackError();
-        toast.error(
-          result.httpStatus === 403
-            ? "You don't have permission to change that task."
-            : "Couldn't save that change, so it was undone."
-        );
-      }
+      if (!result.ok) feedbackError();
       if (syncRefreshTimer.current) clearTimeout(syncRefreshTimer.current);
       syncRefreshTimer.current = setTimeout(() => {
         void fetchProjects();
@@ -292,16 +286,23 @@ export default function ProjectDetail() {
     });
 
   // Instant: the card moves now, the change is stored on this device and sent in the background.
+  // `from` lets the server refuse the change if someone moved the task in the meantime.
   const handlePersonalStatusChange = (taskId: string, status: PersonalTask["status"]) => {
+    const current = personalTasks.find((t) => t.id === taskId);
     setPersonalTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status } : t)));
     (status === "completed" ? feedbackSuccess : feedbackSwipe)();
-    queueStatusChange("personal", taskId, status);
+    queueStatusChange("personal", taskId, status, { from: current?.status, label: current?.name });
   };
 
-  const changeTaskStatus = (taskId: string, status: Task["status"]) => {
-    setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status } : t)));
+  const changeTaskStatus = (taskId: string, status: Task["status"], shareWithClient?: boolean) => {
+    const current = tasks.find((t) => t.id === taskId);
+    setTasks((prev) =>
+      prev.map((t) =>
+        t.id === taskId ? { ...t, status, ...(shareWithClient !== undefined ? { shared_with_client: shareWithClient } : {}) } : t,
+      ),
+    );
     (status === "completed" ? feedbackSuccess : feedbackSwipe)();
-    queueStatusChange("task", taskId, status);
+    queueStatusChange("task", taskId, status, { from: current?.status, label: current?.name, shareWithClient });
   };
 
   const sortTasks = (tasksToSort: Task[]): Task[] => {
@@ -420,17 +421,11 @@ export default function ProjectDetail() {
   };
 
   // Answers to "Is this task complete? Show it to your clients?"
-  const completeAndShare = async (taskId: string) => {
+  // Queued like any stage change, so it works offline too.
+  const completeAndShare = (taskId: string) => {
     setShareAskTaskId(null);
-    setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: "completed", shared_with_client: true } : t)));
-    feedbackSuccess();
-    try {
-      await updateTask(taskId, { status: "completed", shared_with_client: true });
-      toast.success("Completed and shown to your client");
-    } catch {
-      toast.error("Couldn't complete the task. Please try again.");
-    }
-    loadTasks();
+    changeTaskStatus(taskId, "completed", true);
+    toast.success("Completed and shown to your client");
   };
 
   const completeOnly = (taskId: string) => {

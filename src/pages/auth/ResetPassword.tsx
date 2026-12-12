@@ -4,6 +4,7 @@ import { Lock, Loader2, CheckCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
+import { userErrorMessage } from "@/api/apiClient";
 
 export default function ResetPassword() {
   const { uid, token } = useParams<{ uid: string; token: string }>();
@@ -41,8 +42,7 @@ export default function ResetPassword() {
       }, 2500);
     } catch (err: any) {
       setError(
-        err.message ||
-          "This reset link is invalid or has expired. Please request a new one."
+        userErrorMessage(err, "This reset link is invalid or has expired. Please request a new one.")
       );
     } finally {
       setIsLoading(false);
