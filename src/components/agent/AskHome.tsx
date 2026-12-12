@@ -1,5 +1,4 @@
 import { Sparkles } from "lucide-react";
-import { greeting } from "@/lib/greeting";
 import { Composer } from "./Composer";
 
 /** Each chip maps to a tool the Agent really has, so they double as a first-run tour. */
@@ -11,13 +10,12 @@ export const SUGGESTIONS = [
 ] as const;
 
 interface AskHomeProps {
-  firstName?: string;
   onSend: (text: string) => void;
   onStop: () => void;
   streaming: boolean;
 }
 
-export function AskHome({ firstName, onSend, onStop, streaming }: AskHomeProps) {
+export function AskHome({ onSend, onStop, streaming }: AskHomeProps) {
   return (
     // Mobile: a full-height column, greeting centred in the free space and the input pinned to the bottom.
     // From md up: the original centred stack.
@@ -32,7 +30,7 @@ export function AskHome({ firstName, onSend, onStop, streaming }: AskHomeProps) 
           {/* <Sparkles className="h-3.5 w-3.5" aria-hidden /> Ask OnSwift */}
         </p>
         <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {greeting(firstName)}
+          What would you like to work on today?
         </h1>
       </div>
 

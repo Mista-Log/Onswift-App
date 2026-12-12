@@ -26,6 +26,7 @@ from .serializers import (
 )
 from .permissions import IsCreator
 from .ownership import is_owner, shared_with_creator, creator_can_view, visible_to_talent
+from .conflicts import check_expected_status
 from rest_framework import permissions
 from django.db.models import Q
 from . import google_calendar
@@ -335,10 +336,13 @@ class TaskDetailView(generics.RetrieveUpdateDestroyAPIView):
         if request.user.role != "talent" or request.method != "PATCH":
             return False
         data = request.data
-        return set(data.keys()) == {"status"} and data.get("status") in self.TALENT_STAGES
+        keys = set(data.keys())
+        # `expected_status` only guards against stale offline changes (see conflicts.py).
+        return "status" in keys and keys <= {"status", "expected_status"} and data.get("status") in self.TALENT_STAGES
 
     def perform_update(self, serializer):
         user = self.request.user
+        check_expected_status(serializer.instance, self.request.data)
         if user.role == "talent" and is_owner(user, serializer.instance.project):
             # Their own project: nobody to approve anything, and tasks stay assigned to them.
             serializer.save(assignees=[user])

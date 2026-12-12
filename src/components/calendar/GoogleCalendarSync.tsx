@@ -8,7 +8,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Calendar, Check, Loader2, Unlink, RefreshCw } from "lucide-react";
-import { secureFetch } from "@/api/apiClient";
+import { secureFetch, userErrorMessage } from "@/api/apiClient";
 import { toast } from "sonner";
 
 // Google OAuth configuration
@@ -181,7 +181,7 @@ export function GoogleCalendarSync({ open, onClose }: GoogleCalendarSyncProps) {
         throw new Error(data.error || "Sync failed");
       }
     } catch (error: any) {
-      toast.error(error.message || "Could not sync tasks");
+      toast.error(userErrorMessage(error, "Could not sync tasks"));
     } finally {
       setIsSyncing(false);
     }

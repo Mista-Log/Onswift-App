@@ -68,7 +68,8 @@ describe("secureStream", () => {
 
   it("does not retry on a network failure", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("network down"));
-    await expect(secureStream("/api/v9/x/", { method: "POST" })).rejects.toThrow("network down");
+    // The browser's raw wording is replaced with one users can understand (see apiClient.errors.test).
+    await expect(secureStream("/api/v9/x/", { method: "POST" })).rejects.toThrow("We can't reach OnSwift");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 

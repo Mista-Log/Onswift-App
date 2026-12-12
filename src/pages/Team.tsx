@@ -116,11 +116,16 @@ export default function Team() {
               Manage your team members and communicate with them
             </p>
           </div>
-          <Button onClick={() => setShowInviteModal(true)} className="gap-2">
-            <Plus className="h-4 w-4" />
-            Invite Member
-          </Button>
         </div>
+
+        {/* Invite: a floating + in the lower right, the same as New Project on the Projects page. */}
+        <Button
+          aria-label="Invite Member"
+          className="fixed bottom-20 right-4 z-40 h-14 w-14 rounded-2xl p-0 shadow-lg"
+          onClick={() => setShowInviteModal(true)}
+        >
+          <Plus className="h-6 w-6" />
+        </Button>
 
         {/* Search */}
         <div className="relative max-w-md">

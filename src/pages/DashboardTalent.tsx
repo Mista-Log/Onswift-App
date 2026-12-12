@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { TalentStatCard } from "@/components/talent/TalentStatCard";
 import { ActivityFeed } from "@/components/talent/ActivityFeed";
 import { ProfileCompletionBanner } from "@/components/talent/ProfileCompletionBanner";
 import { DeadlineCountdown } from "@/components/talent/DeadlineCountdown";
 import { MyCreatorsCard } from "@/components/talent/MyCreatorsCard";
-import { MyTasksPanel } from "@/components/tasks/MyTasksPanel";
+import { QuickToDo } from "@/components/tasks/QuickToDo";
 import { Folder, CheckSquare, Calendar } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { greeting } from "@/lib/greeting";
@@ -24,10 +24,6 @@ export default function DashboardTalent() {
   const [isLoading, setIsLoading] = useState(true);
 
   // Fetch tasks assigned to this talent
-  useEffect(() => {
-    fetchTasks();
-  }, []);
-
   const fetchTasks = async () => {
     try {
       setIsLoading(true);
@@ -41,7 +37,7 @@ export default function DashboardTalent() {
           const now = Date.now();
           const RECENT_MS = 5 * 60 * 1000; // 5 minutes
 
-          data.forEach((task: any) => {
+          (data as TalentTask[]).forEach((task) => {
             try {
               if (
                 task.status === "planning" &&
@@ -73,6 +69,14 @@ export default function DashboardTalent() {
       setIsLoading(false);
     }
   };
+
+  // Load once, on mount, through a ref so the effect always calls the latest fetchTasks
+  // (it reads the current user and updateTask) without re-running on every render.
+  const fetchTasksRef = useRef(fetchTasks);
+  fetchTasksRef.current = fetchTasks;
+  useEffect(() => {
+    fetchTasksRef.current();
+  }, []);
 
   // Get project name for a task
   const getProjectName = (task: TalentTask) => {
@@ -156,7 +160,7 @@ export default function DashboardTalent() {
           {/* Main Content */}
           <div className="min-w-0 lg:col-span-2 space-y-6">
             {/* My Tasks — shared with the creator dashboard */}
-            <MyTasksPanel variant="talent" />
+            <QuickToDo variant="talent" />
 
             {/* Recent Activity */}
             <section className="glass-card p-5 sm:p-6 md:p-7">

@@ -16,6 +16,7 @@ import { ProfilePreviewButton, useOwnPreviewBase } from "@/components/profile/Pr
 import { BannerField, PortfolioLinksEditor, useBannerField } from "@/components/profile/ProfileFormFields";
 import { ShareProfileButton } from "@/components/profile/ShareProfileButton";
 import type { ProfileData } from "@/components/profile/ProfileView";
+import { userErrorMessage } from "@/api/apiClient";
 
 export default function CreatorProfileEdit() {
   const { user, updateCreatorProfile, getUser } = useAuth();
@@ -141,7 +142,7 @@ export default function CreatorProfileEdit() {
       toast.success("Profile updated successfully!");
       navigate("/dashboard");
     } catch (error: any) {
-      toast.error(error?.message || "Failed to update profile");
+      toast.error(userErrorMessage(error, "Failed to update profile"));
     } finally {
       setIsLoading(false);
     }

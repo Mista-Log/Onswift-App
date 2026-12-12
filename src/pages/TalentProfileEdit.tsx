@@ -18,6 +18,7 @@ import { ProfilePreviewButton, useOwnPreviewBase } from "@/components/profile/Pr
 import { BannerField, useBannerField } from "@/components/profile/ProfileFormFields";
 import { ShareProfileButton } from "@/components/profile/ShareProfileButton";
 import type { ProfileData } from "@/components/profile/ProfileView";
+import { userErrorMessage } from "@/api/apiClient";
 
 const SKILL_OPTIONS = [
   "UI/UX Design", "Web Development", "Mobile Development",
@@ -168,7 +169,7 @@ const handleSubmit = async (e: React.FormEvent) => {
     navigate("/dashboard");
   } catch (error: any) {
     console.error(error);
-    toast.error(error?.message || "Failed to update profile.");
+    toast.error(userErrorMessage(error, "Failed to update profile."));
   } finally {
     setIsLoading(false);
   }

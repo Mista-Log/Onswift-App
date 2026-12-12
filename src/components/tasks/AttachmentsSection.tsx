@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ExternalLink, Loader2, Paperclip, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { userErrorMessage } from "@/api/apiClient";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -48,7 +49,7 @@ export function AttachmentsSection({
     try {
       await action();
     } catch (error) {
-      toast.error(error instanceof Error && error.message ? error.message : "Something went wrong. Please try again.");
+      toast.error(userErrorMessage(error, "Something went wrong. Please try again."));
     } finally {
       setBusy(null);
     }

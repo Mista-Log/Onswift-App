@@ -5,19 +5,16 @@ import { Composer } from "@/components/agent/Composer";
 import { HistoryMenu } from "@/components/agent/HistoryMenu";
 import { NewChatButton } from "@/components/agent/NewChatButton";
 import { ThreadView } from "@/components/agent/ThreadView";
-import { useAuth } from "@/contexts/AuthContext";
 import { useAgent } from "@/contexts/AgentContext";
 
 /** Full-page Agent: the Ask AI home until the first message, then the conversation. */
 export default function Chat() {
-  const { user } = useAuth();
   const agent = useAgent();
 
   // Creators only. The server enforces this too; this just keeps other roles off a dead page.
   if (!agent.enabled) return <Navigate to="/dashboard" replace />;
 
   const started = agent.messages.length > 0;
-  const firstName = user?.full_name?.trim().split(/\s+/)[0];
 
   return (
     <MainLayout>
@@ -43,7 +40,7 @@ export default function Chat() {
             </div>
           </div>
         ) : (
-          <AskHome firstName={firstName} onSend={agent.send} onStop={agent.stop} streaming={agent.streaming} />
+          <AskHome onSend={agent.send} onStop={agent.stop} streaming={agent.streaming} />
         )}
       </div>
     </MainLayout>

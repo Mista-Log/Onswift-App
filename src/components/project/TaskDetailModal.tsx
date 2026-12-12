@@ -29,6 +29,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { uploadErrorMessage } from "@/lib/uploadError";
+import { queueStatusChange } from "@/lib/syncQueue";
 import { AttachmentsSection } from "@/components/tasks/AttachmentsSection";
 import { secureFetch } from "@/api/apiClient";
 import { Switch } from "@/components/ui/switch";
@@ -303,7 +304,7 @@ export function TaskDetailModal({
     addChecklistItem, toggleChecklistItem, deleteChecklistItem,
     patchDeliverableLocal, removeDeliverableLocal, patchDeliverableLinkLocal,
     addDeliverableLinkLocal, removeDeliverableLinkLocal, addDeliverableFileLocal, removeDeliverableFileLocal,
-    markTaskCompletedLocal,
+    markTaskCompletedLocal, patchTaskLocal,
     addAttachment, deleteAttachment,
     clearTask,
   } = useTaskDetail();
@@ -322,7 +323,8 @@ export function TaskDetailModal({
   const [recurringDaysDraft, setRecurringDaysDraft] = useState<number>(2);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [isApproving, setIsApproving] = useState(false);
+  // Approving is queued and instant now (see queueStage), so there is nothing to wait for.
+  const isApproving = false;
   const [isRequestingRevision, setIsRequestingRevision] = useState(false);
   const [showRevisionInput, setShowRevisionInput] = useState(false);
   const [revisionFeedback, setRevisionFeedback] = useState("");
@@ -479,10 +481,30 @@ export function TaskDetailModal({
     catch { toast.error("Failed to update description"); }
   };
 
+  // Stage changes are saved on this device first and sent in the background (lib/syncQueue), so
+  // they work on a weak or lost connection; the queue reports anything the server refuses.
+  const queueStage = (status: TaskDetail["status"], shareWithClient?: boolean) => {
+    if (!task) return;
+    const local: Partial<TaskDetail> = {
+      status,
+      ...(shareWithClient !== undefined ? { shared_with_client: shareWithClient } : {}),
+      // Completing clears these server-side too.
+      ...(status === "completed" ? { awaiting_approval: false, revision_requested: false } : {}),
+    };
+    patchTaskLocal(local);
+    onTaskUpdated?.({ ...task, ...local });
+    queueStatusChange("task", task.id, status, { from: task.status, label: task.name, shareWithClient });
+  };
+
   const handleField = async (updates: Partial<Pick<TaskDetail, "status" | "priority" | "deadline" | "task_time" | "recurrence_type" | "recurrence_days" | "assignees" | "shared_with_client">>) => {
     if (!task) return;
     if (updates.status === "completed" && hasClients && task.status !== "completed" && updates.shared_with_client === undefined) {
       setAskShare(true);
+      return;
+    }
+    const keys = Object.keys(updates);
+    if (updates.status !== undefined && keys.length === 1) {
+      if (updates.status !== task.status) queueStage(updates.status);
       return;
     }
     try { const u = await updateTask(task.id, updates); onTaskUpdated?.(u); }
@@ -503,13 +525,8 @@ export function TaskDetailModal({
   const handleApprove = async () => {
     if (!task) return;
     if (hasClients) { setAskShare(true); return; }
-    setIsApproving(true);
-    try {
-      const u = await updateTask(task.id, { status: "completed" });
-      onTaskUpdated?.(u);
-      toast.success("Task approved");
-    } catch { toast.error("Failed to approve task"); }
-    finally { setIsApproving(false); }
+    queueStage("completed");
+    toast.success("Task approved");
   };
 
   // Creator sends the task back to the assignee with feedback instead of approving.
@@ -1995,22 +2012,16 @@ export function TaskDetailModal({
 
       <ShareWithClientDialog
         taskName={askShare && task ? task.name : null}
-        onCompleteAndShare={async () => {
+        onCompleteAndShare={() => {
           setAskShare(false);
           if (!task) return;
-          try {
-            const u = await updateTask(task.id, { status: "completed", shared_with_client: true });
-            onTaskUpdated?.(u);
-            toast.success("Completed and shown to your client");
-          } catch { toast.error("Failed to update task"); }
+          queueStage("completed", true);
+          toast.success("Completed and shown to your client");
         }}
-        onCompleteOnly={async () => {
+        onCompleteOnly={() => {
           setAskShare(false);
           if (!task) return;
-          try {
-            const u = await updateTask(task.id, { status: "completed" });
-            onTaskUpdated?.(u);
-          } catch { toast.error("Failed to update task"); }
+          queueStage("completed");
         }}
         onCancel={() => setAskShare(false)}
       />

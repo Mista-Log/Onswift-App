@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404
 
 from core.exceptions import storage_error_guard
 
+from .conflicts import check_expected_status
 from .models import PersonalTask, PersonalTaskAttachment, Project
 
 
@@ -133,6 +134,11 @@ class PersonalTaskDetailView(generics.RetrieveUpdateDestroyAPIView):
 
     def get_queryset(self):
         return PersonalTask.objects.filter(owner=self.request.user).prefetch_related("linked_projects", "attachments")
+
+    def perform_update(self, serializer):
+        # The owner may have moved it on another device since this (offline) change was made.
+        check_expected_status(serializer.instance, self.request.data)
+        serializer.save()
 
 
 class PersonalTaskAttachmentListCreateView(generics.ListCreateAPIView):

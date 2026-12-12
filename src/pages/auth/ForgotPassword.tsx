@@ -4,6 +4,7 @@ import { Mail, Loader2, ArrowLeft, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from "@/contexts/AuthContext";
+import { userErrorMessage } from "@/api/apiClient";
 
 
 
@@ -29,7 +30,7 @@ export default function ForgotPassword() {
       await requestPasswordReset(email);
       setIsSubmitted(true);
     } catch (err: any) {
-      setError(err.message || "Something went wrong");
+      setError(userErrorMessage(err, "Something went wrong. Please try again."));
     } finally {
       setIsLoading(false);
     }

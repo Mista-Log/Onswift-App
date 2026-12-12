@@ -1,36 +1,49 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { ListSkeleton } from "@/components/ui/skeletons";
 import { ProjectCard } from "@/components/dashboard/ProjectCard";
-import { TeamMemberCard } from "@/components/dashboard/TeamMemberCard";
-import { StatCard } from "@/components/dashboard/StatCard";
 import { Button } from "@/components/ui/button";
-import { Plus, Users } from "lucide-react";
-import { useAuth } from "@/contexts/AuthContext";
+import { Plus } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useProjects } from "@/contexts/ProjectContext";
-import { useTeam } from "@/contexts/TeamContext";
-import { InviteMemberModal } from "@/components/dashboard/InviteMemberModal";
-import { MyTasksPanel } from "@/components/tasks/MyTasksPanel";
+import { QuickToDo } from "@/components/tasks/QuickToDo";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+
+const SLIDES = ["Active Projects", "Quick To-Dos"] as const;
 
 export default function DashboardCreator() {
-  const { user } = useAuth();
   const navigate = useNavigate();
   const { projects: allProjects, isLoading: isLoadingProjects, deleteProject } = useProjects();
-  const { teamMembers, isLoading: isLoadingTeam, removeTeamMember } = useTeam();
-  const [showInviteModal, setShowInviteModal] = useState(false);
 
-  const profilePicture = user?.profilePicture;
-  const firstName = user?.full_name?.trim().split(/\s+/)[0] ?? "";
+  // The heading is just the day of the week, in the viewer's own time zone ("Monday").
+  const today = new Date().toLocaleDateString("en-US", { weekday: "long" });
 
-  const handleRemoveMember = async (memberId: string) => {
-    const success = await removeTeamMember(memberId);
-    if (success) {
-      toast.success("Team member removed successfully");
-    } else {
-      toast.error("Failed to remove team member");
-    }
+  // Phone slides: which one is showing follows the swipe; a dot scrolls to its slide.
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [slide, setSlide] = useState(0);
+
+  const onSlidesScroll = () => {
+    const track = trackRef.current;
+    if (!track || track.clientWidth === 0) return;
+    const nearest = Array.from(track.children).reduce(
+      (best, child, i) =>
+        Math.abs((child as HTMLElement).offsetLeft - track.scrollLeft) <
+        Math.abs((track.children[best] as HTMLElement).offsetLeft - track.scrollLeft)
+          ? i
+          : best,
+      0
+    );
+    setSlide(nearest);
+  };
+
+  const goToSlide = (i: number) => {
+    setSlide(i);
+    const track = trackRef.current;
+    const child = track?.children[i] as HTMLElement | undefined;
+    if (!track || !child) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    track.scrollTo?.({ left: child.offsetLeft, behavior: reduce ? "auto" : "smooth" });
   };
 
   const handleDeleteProject = async (projectId: string) => {
@@ -60,18 +73,23 @@ export default function DashboardCreator() {
       <div className="animate-fade-in space-y-8">
         {/* Welcome Header */}
         <div>
-          <h1 className="text-3xl font-bold text-foreground">
-            {firstName ? `What can I help with, ${firstName}?` : "What can I help with?"}
-          </h1>
-          <p className="text-muted-foreground mt-1">Here's what's happening with your projects today.</p>
+          <h2 className="text-muted-foreground mt-1">{today}</h2>
+          <h2 className="text-3xl font-bold text-foreground">Welcome back</h2>
+          {/* <p className="text-muted-foreground mt-1">Your work at a glance.</p> */}
 
         </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {/* Left Column - Projects & Stats */}
-          <div className="min-w-0 space-y-6 lg:col-span-2">
+        {/* The team lives in the top bar now (avatars + invite), so projects and tasks get the full width.
+            Phones: Active Projects and Quick To-Dos share one spot as two slides; swipe left for the to-dos,
+            dots underneath. From md up they simply stack. */}
+        <div>
+          <div
+            ref={trackRef}
+            onScroll={onSlidesScroll}
+            className="relative flex min-w-0 snap-x snap-mandatory items-stretch gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:block md:space-y-6 md:overflow-visible"
+          >
             {/* Active Projects */}
-            <section className="glass-card p-5 sm:p-6 md:p-7 space-y-6">
+            <section className="glass-card w-full shrink-0 snap-center p-5 sm:p-6 md:p-7 space-y-6">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-lg font-semibold text-foreground truncate">
                   Active Projects
@@ -118,6 +136,8 @@ export default function DashboardCreator() {
                       dueDate={project.due_date}
                       status={project.status}
                       teamMembers={project.teamMembers}
+                      completedTasks={project.completed_tasks}
+                      taskCount={project.task_count}
                       onClick={() => navigate(`/projects/${project.id}`)}
                       showActions={true}
                       onDelete={handleDeleteProject}
@@ -127,70 +147,31 @@ export default function DashboardCreator() {
               )}
             </section>
 
-            {/* My Tasks — creator's own self-assigned tasks */}
-            <MyTasksPanel variant="creator" />
+            {/* Quick To-Dos — the creator's own tasks */}
+            {/* Phones: both slides match the taller one's height (the panel's card fills this wrapper). */}
+            <div className="flex w-full shrink-0 snap-center flex-col [&>section]:flex-1">
+              <QuickToDo variant="creator" />
+            </div>
           </div>
 
-          {/* Right Column - Team */}
-<div className="space-y-6">
-  <section className="glass-card p-5 sm:p-6 md:p-7 space-y-6">
-    <div className="flex items-center justify-between gap-2">
-      <h2 className="text-lg font-semibold text-foreground truncate">Team</h2>
-      {teamMembers.length > 0 && (
-        <span className="shrink-0 text-sm text-muted-foreground">
-          {teamMembers.length} {teamMembers.length === 1 ? 'member' : 'members'}
-        </span>
-      )}
-    </div>
-
-    {isLoadingTeam ? (
-      <div className="flex items-center justify-center py-8">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-      </div>
-    ) : teamMembers.length > 0 ? (
-      <div className="space-y-1 max-h-80 overflow-y-auto">
-        {teamMembers.map((member) => (
-          <TeamMemberCard
-            key={member.id}
-            id={member.id}
-            name={member.name}
-            role={member.role}
-            avatar={member.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${member.name}`}
-            showActions={true}
-            onRemove={handleRemoveMember}
-          />
-        ))}
-      </div>
-    ) : (
-      <div className="flex flex-col items-center justify-center py-8 text-center">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 mb-3">
-          <Users className="h-6 w-6 text-primary" />
-        </div>
-        <p className="text-sm text-muted-foreground mb-1">No team members yet</p>
-        <p className="text-xs text-muted-foreground">
-          Start building your team by inviting members
-        </p>
-      </div>
-    )}
-
-    <Button
-      className="w-full gap-2"
-      variant="glow"
-      onClick={() => setShowInviteModal(true)}
-    >
-      <Plus className="h-4 w-4" />
-      Invite Member
-    </Button>
-  </section>
-</div>
+          {/* Slide dots, phones only */}
+          <div className="mt-4 flex justify-center gap-2 md:hidden">
+            {SLIDES.map((label, i) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => goToSlide(i)}
+                aria-label={`Show ${label}`}
+                aria-current={slide === i ? "true" : undefined}
+                className={cn(
+                  "h-2 rounded-full transition-all duration-300",
+                  slide === i ? "w-6 bg-primary" : "w-2 bg-muted-foreground/30"
+                )}
+              />
+            ))}
+          </div>
         </div>
       </div>
-
-      <InviteMemberModal
-        open={showInviteModal}
-        onOpenChange={setShowInviteModal}
-        onNavigateToTalent={() => navigate('/talent')}
-      />
     </MainLayout>
   );
 }

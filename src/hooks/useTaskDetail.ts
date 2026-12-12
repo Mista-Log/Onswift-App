@@ -1,5 +1,12 @@
 import { useState, useCallback } from "react";
 import { secureFetch } from "@/api/apiClient";
+import { pendingStatusOf } from "@/lib/syncQueue";
+
+/** A stage change saved on this device but not yet confirmed wins over the fetched one. */
+function withPendingStatus(task: TaskDetail): TaskDetail {
+  const pending = pendingStatusOf("task", task.id);
+  return pending && pending !== task.status ? { ...task, status: pending } : task;
+}
 
 export type TaskPriority = "highest" | "high" | "medium" | "low" | "lowest" | "not_sure";
 
@@ -115,7 +122,7 @@ export function useTaskDetail() {
     setIsLoading(true);
     try {
       const res = await secureFetch(`/api/v2/tasks/${taskId}/`);
-      if (res.ok) setTask(await res.json());
+      if (res.ok) setTask(withPendingStatus(await res.json()));
     } finally {
       setIsLoading(false);
     }
@@ -160,7 +167,7 @@ export function useTaskDetail() {
   const refreshTask = useCallback(async (taskId: string) => {
     try {
       const res = await secureFetch(`/api/v2/tasks/${taskId}/`);
-      if (res.ok) setTask(await res.json());
+      if (res.ok) setTask(withPendingStatus(await res.json()));
     } catch {
       // Keep what is on screen; the next open shows the latest.
     }
@@ -367,6 +374,11 @@ export function useTaskDetail() {
   }, []);
 
   // Approving a deliverable completes its parent task server-side — mirror that locally.
+  /** Change the open task on screen only (the server is updated through the sync queue). */
+  const patchTaskLocal = useCallback((updates: Partial<TaskDetail>) => {
+    setTask((prev) => (prev ? { ...prev, ...updates } : prev));
+  }, []);
+
   const markTaskCompletedLocal = useCallback(() => {
     setTask((prev) => prev ? { ...prev, status: "completed", awaiting_approval: false, revision_requested: false } : prev);
   }, []);
@@ -398,6 +410,7 @@ export function useTaskDetail() {
     addDeliverableFileLocal,
     removeDeliverableFileLocal,
     markTaskCompletedLocal,
+    patchTaskLocal,
     clearTask,
   };
 }

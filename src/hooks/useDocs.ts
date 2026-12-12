@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { secureFetch } from "@/api/apiClient";
+import { secureFetch, userErrorMessage } from "@/api/apiClient";
 import { toast } from "sonner";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -78,7 +78,7 @@ export function useDocs() {
       const data: DocListItem[] = await res.json();
       setDocs(data);
     } catch (e) {
-      setError((e as Error).message);
+      setError(userErrorMessage(e, "Couldn't load your pages. Please try again."));
     } finally {
       setLoading(false);
     }
