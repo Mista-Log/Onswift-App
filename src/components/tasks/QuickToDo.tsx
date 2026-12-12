@@ -33,17 +33,17 @@ interface MyTask extends Task {
   revision_requested?: boolean;
 }
 
-interface MyTasksPanelProps {
+interface QuickToDoProps {
   /** Defaults to the current user's role. Creators can complete their own tasks directly. */
   variant?: "talent" | "creator";
 }
 
 /**
- * Shared "My Tasks" panel used by both the Talent and Creator dashboards. Lists the
+ * Shared task panel for both dashboards: "Quick To-Dos" for creators, "My Tasks" for talent. Lists the
  * signed-in user's assigned tasks (`/api/v2/my-tasks/`) and gates completion behind a
  * "do you have a deliverable?" prompt — since Onswift is deliverable-based.
  */
-export function MyTasksPanel({ variant }: MyTasksPanelProps) {
+export function QuickToDo({ variant }: QuickToDoProps) {
   const { user } = useAuth();
   const { projects } = useProjects();
   const navigate = useNavigate();
@@ -78,10 +78,6 @@ export function MyTasksPanel({ variant }: MyTasksPanelProps) {
   personalRef.current = personalTasks;
   canAddRef.current = canAddPersonal;
   projectsRef.current = linkableProjects;
-
-  useEffect(() => {
-    fetchTasks();
-  }, []);
 
   // `silent` refreshes without the spinner. Status changes the server hasn't confirmed yet stay
   // visible, so a refresh can't bounce a card back.
@@ -118,6 +114,15 @@ export function MyTasksPanel({ variant }: MyTasksPanelProps) {
     }
   };
 
+  // The effects below run once, on mount, but must call the latest fetchTasks (it reads refs and the
+  // cache key from the current render). Going through a ref keeps them mount-only without a stale copy.
+  const fetchTasksRef = useRef(fetchTasks);
+  fetchTasksRef.current = fetchTasks;
+
+  useEffect(() => {
+    fetchTasksRef.current();
+  }, []);
+
   // When the server answers a queued change: quietly refresh on success; on rejection say so.
   const syncRefreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
@@ -131,7 +136,7 @@ export function MyTasksPanel({ variant }: MyTasksPanelProps) {
         );
       }
       if (syncRefreshTimer.current) clearTimeout(syncRefreshTimer.current);
-      syncRefreshTimer.current = setTimeout(() => void fetchTasks(true), 400);
+      syncRefreshTimer.current = setTimeout(() => void fetchTasksRef.current(true), 400);
     });
   }, []);
 
@@ -275,7 +280,7 @@ export function MyTasksPanel({ variant }: MyTasksPanelProps) {
   return (
     <section className="glass-card p-5 sm:p-6 md:p-7">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-lg font-semibold text-foreground">My Tasks</h2>
+        <h2 className="text-lg font-semibold text-foreground">{isCreator ? "Quick To-Dos" : "My Tasks"}</h2>
         {canAddPersonal && (
           <Button
             size="icon"

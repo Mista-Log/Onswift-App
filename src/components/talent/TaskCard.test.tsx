@@ -2,7 +2,7 @@
  * Isolated reproduction for the "deadline isn't accurate" report.
  *
  * TaskCard.tsx drives the deadline label shown on the Creator's own "My Tasks"
- * panel (via MyTasksPanel) as well as talent's task lists. Its private
+ * panel (via QuickToDo) as well as talent's task lists. Its private
  * formatDeadline() parses the bare `YYYY-MM-DD` deadline string with
  * `new Date(date)`, which JS treats as UTC midnight rather than local
  * midnight. These tests pin down the two ways that goes wrong, purely by

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { StatusDot } from "./StatusDot";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -33,6 +32,9 @@ interface ProjectCardProps {
   dueDate: string;
   status: "in-progress" | "planning" | "completed";
   teamMembers: TeamMember[];
+  /** Tasks done and in total, for the progress bar. */
+  completedTasks?: number;
+  taskCount?: number;
   className?: string;
   onClick?: () => void;
   onDelete?: (id: string) => void;
@@ -45,12 +47,15 @@ export function ProjectCard({
   dueDate,
   status,
   teamMembers,
+  completedTasks = 0,
+  taskCount = 0,
   className,
   onClick,
   onDelete,
   showActions = false,
 }: ProjectCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const percent = taskCount > 0 ? Math.round((Math.min(completedTasks, taskCount) / taskCount) * 100) : 0;
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -73,16 +78,36 @@ export function ProjectCard({
           className
         )}
       >
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <h3 className="font-semibold text-foreground truncate">{name}</h3>
-            {/* Phone: the dot sits beside the title, because the right-hand group wraps onto its own row. */}
-            <StatusDot status={status} className="shrink-0 sm:hidden" />
-          </div>
+        <div className="flex w-full min-w-0 flex-col gap-1 sm:w-[36%] sm:shrink-0">
+          <h3 className="font-semibold text-foreground truncate">{name}</h3>
           <p className="text-sm text-muted-foreground">
             {status === "completed" ? "Completed:" : "Due:"} {dueDate}
           </p>
         </div>
+
+        {/* Progress fills the middle: a bar, the percentage, and how many tasks are done. */}
+        <div className="flex w-full min-w-0 flex-1 flex-col gap-1.5 sm:w-auto">
+          <div className="flex items-center gap-3">
+            <div
+              role="progressbar"
+              aria-label={`${name} progress`}
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
+            >
+              <div
+                className={cn("h-full rounded-full transition-[width] duration-500", percent === 100 ? "bg-emerald-500" : "bg-primary")}
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+            <span className="w-10 shrink-0 text-right text-sm font-semibold tabular-nums text-foreground">{percent}%</span>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {taskCount > 0 ? `${completedTasks} of ${taskCount} tasks completed` : "No tasks yet"}
+          </p>
+        </div>
+
         <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-4">
           {/* Team Avatars */}
           <div className="flex -space-x-2">
@@ -103,8 +128,6 @@ export function ProjectCard({
               </div>
             )}
           </div>
-
-          <StatusDot status={status} className="hidden sm:inline-flex" />
 
           {showActions && id && onDelete && (
             <DropdownMenu>

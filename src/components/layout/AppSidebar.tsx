@@ -19,19 +19,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NotificationDropdown } from "@/components/notifications/NotificationDropdown";
+import { TeamQuickAccess } from "./TeamQuickAccess";
 import { SyncStatusPill } from "@/components/layout/SyncStatusPill";
 import { useTheme } from "next-themes";
 import { useOptionalAgent } from "@/contexts/AgentContext";
 
 const creatorNavItems = [
-  { label: "Agent", icon: Sparkles, route: "/chat" },
   { label: "Workspace", icon: House, route: "/dashboard" },
+  { label: "Agent", icon: Sparkles, route: "/chat" },
   { label: "Projects", icon: Rocket, route: "/projects" },
-  { label: "Analytics", icon: BarChart3, route: "/analytics" },
   { label: "Teams", icon: Users, route: "/team" },
   { label: "Chats", icon: MessageCircle, route: "/messages" },
-  { label: "Client Portal", icon: UserRoundPlus, route: "/onboarding" },
+  { label: "Analytics", icon: BarChart3, route: "/analytics" },
   { label: "Forms", icon: ClipboardList, route: "/forms" },
+  { label: "Client Portal", icon: UserRoundPlus, route: "/onboarding" },
   { label: "Files", icon: Files, route: "/library" },
   { label: "Deadlines", icon: Clock, route: "/calendar" },
   // { label: "Notifications", icon: Bell, route: "/notifications" },
@@ -442,13 +443,16 @@ export function TopBar() {
     <header className="sticky top-0 z-30 flex h-16 items-center justify-end border-b border-border/50 bg-background/80 px-4 md:px-6 backdrop-blur-xl">
       {/* Right side */}
       <div className="flex items-center gap-2 md:gap-4">
+        {user?.role === "creator" && <TeamQuickAccess />}
         {showAgentButton && (
           <button
             type="button"
             onClick={agent.togglePanel}
             aria-pressed={agent.panelOpen}
+            aria-label="Agent"
             className={cn(
-              "flex h-9 items-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors",
+              // Phones skip it: the Agent is in the sidebar menu there.
+              "hidden h-9 items-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors md:flex",
               agent.panelOpen ? "border-primary/50 bg-primary/10 text-primary" : "border-border text-muted-foreground hover:bg-muted",
             )}
           >

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -90,24 +90,6 @@ export default function Projects() {
       cancelled = true;
     };
   }, [user?.id, user?.role]);
-
-  // Mobile "New Project" FAB: contracts to an icon-only button while the page is actively
-  // scrolling, then expands back once scrolling settles.
-  const [isScrolling, setIsScrolling] = useState(false);
-  const scrollIdleTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolling(true);
-      if (scrollIdleTimeout.current) clearTimeout(scrollIdleTimeout.current);
-      scrollIdleTimeout.current = setTimeout(() => setIsScrolling(false), 400);
-    };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (scrollIdleTimeout.current) clearTimeout(scrollIdleTimeout.current);
-    };
-  }, []);
 
   const handleDeleteProject = async () => {
     if (!projectToDelete) return;
@@ -239,26 +221,13 @@ export default function Projects() {
                 New Project
               </Button>
 
-              {/* Mobile: floating action button pinned above the bottom edge instead of
-                  stacking inline under the header. Anchored by its right edge;
-                  while scrolling it contracts to an icon-only pill, so it visibly slides right
-                  as its left edge retreats. */}
+              {/* Mobile: a floating + pinned to the lower right instead of the header button. */}
               <Button
-                className={cn(
-                  "fixed bottom-20 right-4 z-40 h-14 justify-center overflow-hidden rounded-2xl shadow-lg transition-all duration-300 sm:hidden",
-                  isScrolling ? "w-14 gap-0 px-0" : "w-[calc(100vw-2rem)] gap-2 px-5"
-                )}
+                aria-label="New Project"
+                className="fixed bottom-20 right-4 z-40 h-14 w-14 rounded-2xl p-0 shadow-lg sm:hidden"
                 onClick={() => setIsDialogOpen(true)}
               >
-                <Plus className="h-5 w-5 flex-shrink-0" />
-                <span
-                  className={cn(
-                    "overflow-hidden whitespace-nowrap transition-all duration-300",
-                    isScrolling ? "max-w-0 opacity-0" : "max-w-[160px] opacity-100"
-                  )}
-                >
-                  New Project
-                </span>
+                <Plus className="h-6 w-6" />
               </Button>
 
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

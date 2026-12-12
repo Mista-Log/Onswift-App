@@ -133,30 +133,10 @@ describe("AskHome", () => {
     });
   });
 
-  describe("greeting", () => {
-    afterEach(() => vi.useRealTimers());
-
-    it("shows the time-of-day greeting with the first name", () => {
-      vi.useFakeTimers({ now: new Date(2026, 9, 14, 14, 0) }); // 2pm: an "afternoon" line
-      render(<AskHome firstName="Ada" onSend={noop} onStop={noop} streaming={false} />);
-      expect(screen.getByRole("heading")).toHaveTextContent("Ada");
-      expect(screen.getByRole("heading")).not.toHaveTextContent("What can I help with");
-    });
-
-    it("changes with the part of the day", () => {
-      vi.useFakeTimers({ now: new Date(2026, 9, 14, 9, 0) });
-      const { unmount } = render(<AskHome firstName="Ada" onSend={noop} onStop={noop} streaming={false} />);
-      const morning = screen.getByRole("heading").textContent;
-      unmount();
-      vi.setSystemTime(new Date(2026, 9, 14, 19, 0));
-      render(<AskHome firstName="Ada" onSend={noop} onStop={noop} streaming={false} />);
-      expect(screen.getByRole("heading").textContent).not.toBe(morning);
-    });
-
-    it("works without a name", () => {
-      vi.useFakeTimers({ now: new Date(2026, 9, 14, 14, 0) });
+  describe("heading", () => {
+    it("asks what to work on, the same at any time of day", () => {
       render(<AskHome onSend={noop} onStop={noop} streaming={false} />);
-      expect(screen.getByRole("heading").textContent).not.toMatch(/\{name\}|undefined/);
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("What would you like to work on today?");
     });
   });
 });

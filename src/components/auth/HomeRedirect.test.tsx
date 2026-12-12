@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 let mockUser: { role: string } | null;
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: mockUser }) }));
 
-import { HomeRedirect, homePathFor } from "./HomeRedirect";
+import { HomeRedirect } from "./HomeRedirect";
 
 const renderHome = () =>
   render(
@@ -22,18 +22,12 @@ beforeEach(() => {
   mockUser = null;
 });
 
-describe("homePathFor", () => {
-  it("sends creators to the Agent", () => expect(homePathFor("creator")).toBe("/chat"));
-  it.each([["talent"], ["client"], [undefined], ["something-new"]])("keeps %s on the dashboard", (role) => {
-    expect(homePathFor(role as string | undefined)).toBe("/dashboard");
-  });
-});
-
 describe("HomeRedirect", () => {
-  it("lands a creator on /chat", () => {
+  it("lands a creator on the dashboard, not the Agent", () => {
     mockUser = { role: "creator" };
     renderHome();
-    expect(screen.getByText("agent page")).toBeInTheDocument();
+    expect(screen.getByText("dashboard page")).toBeInTheDocument();
+    expect(screen.queryByText("agent page")).not.toBeInTheDocument();
   });
 
   it("lands talent on the dashboard", () => {

@@ -150,12 +150,14 @@ export function PersonalTaskDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      {/* Phones: inset from the screen edges and never taller than the screen. The title and the
+          Save/Delete row stay put while the fields between them scroll. */}
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-md flex-col gap-4 rounded-2xl p-5 sm:p-6">
         <DialogHeader>
           <DialogTitle>{task ? "Edit personal task" : "Add a task"}</DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="-mx-1 min-h-0 flex-1 space-y-4 overflow-y-auto px-1 pb-1">
           <div className="space-y-1.5">
             <Label htmlFor="personal-task-name">Task</Label>
             <Input
@@ -193,12 +195,13 @@ export function PersonalTaskDialog({
               <Label>Link to projects (optional)</Label>
               <div className="max-h-36 space-y-2 overflow-y-auto rounded-md border border-border p-3">
                 {linkableProjects.map((p) => (
-                  <label key={p.id} className="flex cursor-pointer items-center gap-2 text-sm">
+                  <label key={p.id} className="flex min-w-0 cursor-pointer items-center gap-2 text-sm">
                     <Checkbox
+                      className="shrink-0"
                       checked={projectIds.includes(p.id)}
                       onCheckedChange={() => toggleProject(p.id)}
                     />
-                    <span className="truncate">{p.name}</span>
+                    <span className="min-w-0 truncate">{p.name}</span>
                   </label>
                 ))}
               </div>
