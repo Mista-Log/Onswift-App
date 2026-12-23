@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Menu, Minus, Plus, X } from 'lucide-react';
 import { DashboardPreview } from '@/components/landing/DashboardPreview';
 import { AiOpsDemo } from '@/components/landing/AiOpsDemo';
+import { SantaHat, Snowflakes } from '@/components/landing/Festive';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -99,6 +100,7 @@ const Navigation = () => {
         <a href="#top" className="flex items-center gap-[9px]" aria-label="OnSwift home">
           <span className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#7159e8]">
             <img src="/landing/logo-mark.svg" alt="" width={17} height={17} />
+            <SantaHat />
           </span>
           <span className="text-[21px] font-bold tracking-[-0.02em] text-[#0e0b1f]">OnSwift</span>
         </a>
@@ -1731,6 +1733,7 @@ export default function Landing() {
         <Footer />
       </div>
       <FloatingGetStarted />
+      <Snowflakes />
     </div>
   );
 }

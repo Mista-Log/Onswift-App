@@ -353,10 +353,10 @@ export function QuickToDo({ variant }: QuickToDoProps) {
             <div className="text-center py-8">
               <CheckSquare className="h-12 w-12 text-primary mx-auto mb-2" />
               <p className="text-foreground font-medium">
-                {activeTab === "todo" ? "You're all caught up!" : "No completed tasks yet"}
+                {activeTab === "todo" ? "You have no pending To-Dos!" : "No completed tasks yet"}
               </p>
               <p className="text-sm text-muted-foreground">
-                {activeTab === "todo" ? "No pending tasks at the moment" : "Complete some tasks to see them here"}
+                {activeTab === "todo" ? "Click the plus icon to add one" : "Complete some tasks to see them here"}
               </p>
             </div>
           )}
