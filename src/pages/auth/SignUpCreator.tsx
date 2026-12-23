@@ -151,7 +151,7 @@ export default function SignUpCreator() {
             </div>
             
             <h2 className="text-2xl font-semibold text-foreground">Create Founder Account</h2>
-            <p className="text-muted-foreground mt-2">Set up your account to onboard your team and clients </p>
+            <p className="text-muted-foreground mt-2">Set up your account to onboard team and clients </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
