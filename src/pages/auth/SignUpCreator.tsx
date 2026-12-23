@@ -51,7 +51,8 @@ export default function SignUpCreator() {
     if (!formData.password) newErrors.password = 'Password is required';
     else if (formData.password.length < 8) newErrors.password = 'Password must be at least 8 characters';
     if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
-    if (!formData.termsAgreed) newErrors.terms = 'You must agree to the terms';
+    // This'll have to wait
+    // if (!formData.termsAgreed) newErrors.terms = 'You must agree to the terms';
     
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -149,8 +150,8 @@ export default function SignUpCreator() {
               <div className="w-3 h-3 rounded-full bg-border" />
             </div>
             
-            <h2 className="text-2xl font-semibold text-foreground">Create Agency/Creator Account</h2>
-            <p className="text-muted-foreground mt-2">Set up your account to start hiring your team</p>
+            <h2 className="text-2xl font-semibold text-foreground">Create Founder Account</h2>
+            <p className="text-muted-foreground mt-2">Set up your account to onboard your team and clients </p>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-5">
@@ -171,7 +172,7 @@ export default function SignUpCreator() {
 
             <div>
               <label className="text-sm font-medium text-foreground mb-2 block">
-                Creator Email
+                Founder Email
                 {locationState?.prefilledEmail && (
                   <span className="text-xs text-muted-foreground ml-2">(from survey)</span>
                 )}
@@ -253,7 +254,8 @@ export default function SignUpCreator() {
               {errors.confirmPassword && <p className="text-destructive text-sm mt-1">{errors.confirmPassword}</p>}
             </div>
 
-            <div className="flex items-start gap-2">
+            {/* I'm commenting out since we have no Policies for now */}
+            {/* <div className="flex items-start gap-2">
               <Checkbox
                 id="terms"
                 checked={formData.termsAgreed}
@@ -266,7 +268,7 @@ export default function SignUpCreator() {
                 {' '}and{' '}
                 <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
               </label>
-            </div>
+            </div> */}
             {errors.terms && <p className="text-destructive text-sm">{errors.terms}</p>}
 
             <Button type="submit" variant="glow" className="w-full" disabled={isLoading}>
@@ -276,7 +278,7 @@ export default function SignUpCreator() {
                   Creating account...
                 </>
               ) : (
-                'Create Creator Account'
+                'Submit'
               )}
             </Button>
 

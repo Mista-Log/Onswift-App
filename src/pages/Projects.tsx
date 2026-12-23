@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/components/dashboard/StatusDot";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Plus, Calendar as CalendarIcon, Users, FolderKanban, MoreVertical, Trash2, ExternalLink, ArrowRight, Pencil, Copy, Search, ListFilter, X, Star } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { CelebrationModal } from "@/components/CelebrationModal";
@@ -320,8 +319,8 @@ export default function Projects() {
               <div className="rounded-2xl bg-primary/10 p-5 mb-5">
                 <FolderKanban className="h-14 w-14 text-primary" />
               </div>
-              <h2 className="text-xl font-bold text-foreground mb-2">Create your first project</h2>
-              <p className="text-sm text-muted-foreground mb-8 max-w-xs leading-relaxed">
+              {/* <h2 className="text-xl font-bold text-foreground mb-2">Projects are where you organize tasks, assign work to your team, and track everything from start to finish.</h2> */}
+              <p className="text-l text-muted-foreground mb-8 max-w-xs leading-relaxed">
                 Projects are where you organize tasks, assign work to your team, and track everything from start to finish.
               </p>
               <Button
@@ -330,7 +329,7 @@ export default function Projects() {
                 onClick={() => setIsDialogOpen(true)}
               >
 
-                Create My First Project
+                Create Now
               </Button>
               <p className="mt-3 text-xs text-muted-foreground">Takes less than a minute</p>
             </div>

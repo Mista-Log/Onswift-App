@@ -112,7 +112,7 @@ export default function DashboardCreator() {
                     <Plus className="h-7 w-7 sm:h-8 sm:w-8 text-primary" />
                   </div>
                   <div>
-                    <p className="text-base font-semibold text-foreground mb-1">No active projects yet</p>
+                    <p className="text-base font-semibold text-foreground mb-1">You have no projects yet!</p>
                     <p className="text-sm text-muted-foreground mb-4">
                       Create your first project to get started
                     </p>
@@ -123,7 +123,7 @@ export default function DashboardCreator() {
                     onClick={() => navigate('/projects')}
                   >
                     <Plus className="h-4 w-4" />
-                    Create New Project
+                    Create Now
                   </Button>
                 </div>
               ) : (

@@ -259,7 +259,7 @@ export default function Team() {
             <p className="text-muted-foreground mb-6">
               {searchQuery
                 ? "Try adjusting your search"
-                : "Invite your staff to join your team and start collaborating"}
+                : "Invite your team and start collaborating"}
             </p>
             {!searchQuery && (
               <Button onClick={() => setShowInviteModal(true)} className="gap-2">

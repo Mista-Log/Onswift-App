@@ -169,7 +169,8 @@ export default function SignUpTalent() {
     if (!formData.password) newErrors.password = 'Password is required';
     else if (formData.password.length < 8) newErrors.password = 'Password must be at least 8 characters';
     if (formData.password !== formData.confirmPassword) newErrors.confirmPassword = 'Passwords do not match';
-    if (!formData.termsAgreed) newErrors.terms = 'You must agree to the terms';
+    // This'll have to wait
+    // if (!formData.termsAgreed) newErrors.terms = 'You must agree to the terms';
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -493,7 +494,7 @@ export default function SignUpTalent() {
               {errors.confirmPassword && <p className="text-destructive text-sm mt-1">{errors.confirmPassword}</p>}
             </div>
 
-            <div className="flex items-start gap-2">
+            {/* <div className="flex items-start gap-2">
               <Checkbox
                 id="terms"
                 checked={formData.termsAgreed}
@@ -506,7 +507,7 @@ export default function SignUpTalent() {
                 {' '}and{' '}
                 <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>
               </label>
-            </div>
+            </div> */}
             {errors.terms && <p className="text-destructive text-sm">{errors.terms}</p>}
 
             <Button type="submit" variant="glow" className="w-full" disabled={isLoading || isValidatingInvite}>
