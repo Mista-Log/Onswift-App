@@ -5,20 +5,8 @@ import { BlogPost } from '@/types/blog'
 import { HtmlRenderer } from '@/components/blog/HtmlRenderer'
 import { useToast } from '@/hooks/use-toast'
 import { ArrowLeft } from 'lucide-react'
-
-function estimateReadTime(content: string): number {
-  const text = content.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()
-  const wordCount = text.split(' ').filter(Boolean).length
-  return Math.max(1, Math.ceil(wordCount / 200))
-}
-
-function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  })
-}
+import { BlogArticleHeader, BlogSidebarCta } from '@/components/blog/BlogArticle'
+import { estimateReadTime } from '@/lib/blogFormat'
 
 export function BlogDetailPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -33,6 +21,15 @@ export function BlogDetailPage() {
     if (!slug) { navigate('/blog'); return }
     fetchAll(slug)
   }, [slug])
+
+  // Tab title for in-app navigation (the server already sends it in the raw HTML).
+  const postTitle = post?.title
+  useEffect(() => {
+    if (!postTitle) return
+    const before = document.title
+    document.title = `${postTitle} | OnSwift Blog`
+    return () => { document.title = before }
+  }, [postTitle])
 
   // Record a unique view once per visitor per post
   useEffect(() => {
@@ -117,8 +114,6 @@ export function BlogDetailPage() {
 
   if (!post) return null
 
-  const readTime = estimateReadTime(post.content)
-  const publishDate = formatDate(post.published_at || post.created_at)
   const category = post.tags?.[0]
 
   return (
@@ -137,44 +132,13 @@ export function BlogDetailPage() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 lg:px-12">
-        {/* Article header */}
-        <div className="mb-8 max-w-[843px]">
-          {category && (
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.72px] text-[#115fd6]">
-              {category}
-            </p>
-          )}
-          <h1 className="mb-6 text-[42px] font-bold leading-[1.15] text-[#172b4d] sm:text-[52px]">
-            {post.title}
-          </h1>
-
-          {/* Meta row */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[#42526e]">
-            <div className="flex items-center gap-2">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#172b4d] text-sm font-semibold text-white">
-                O
-              </div>
-              <span>
-                By <span className="font-semibold text-[#172b4d]">OnSwift Team</span>
-              </span>
-            </div>
-            <span className="text-[#d6dadc]">|</span>
-            <span>Published on {publishDate}</span>
-            <span className="text-[#d6dadc]">|</span>
-            <span>{readTime} min read</span>
-          </div>
-        </div>
-
-        {/* Feature image */}
-        {post.cover_image_url && (
-          <div className="mb-10 h-[360px] w-full overflow-hidden rounded-lg sm:h-[500px]">
-            <img
-              src={post.cover_image_url}
-              alt={post.title}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        )}
+        <BlogArticleHeader
+          title={post.title}
+          content={post.content}
+          category={category}
+          publishedAt={post.published_at || post.created_at}
+          coverImageUrl={post.cover_image_url}
+        />
 
         {/* Body + Sidebar */}
         <div className="flex flex-col gap-12 lg:flex-row">
@@ -240,20 +204,7 @@ export function BlogDetailPage() {
             )}
 
             {/* CTA block */}
-            <div className="rounded-md bg-primary p-6 text-center text-white">
-              <h4 className="mb-3 text-[22px] font-semibold leading-snug">
-                Get More Done Together With Us
-              </h4>
-              <p className="mb-6 text-[16px] leading-relaxed opacity-90">
-                Manage your creative projects smarter with OnSwift.
-              </p>
-              <Link
-                to="/login"
-                className="inline-block rounded-[3px] bg-white px-6 py-2.5 text-sm font-semibold text-primary transition-colors hover:bg-white/90"
-              >
-                Get Started
-              </Link>
-            </div>
+            <BlogSidebarCta />
           </aside>
         </div>
 

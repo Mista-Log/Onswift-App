@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, ChevronLeft, ChevronRight, Menu, Minus
 import { DashboardPreview } from '@/components/landing/DashboardPreview';
 import { AiOpsDemo } from '@/components/landing/AiOpsDemo';
 import { SantaHat, Snowflakes } from '@/components/landing/Festive';
+import { SnowLedge } from '@/components/landing/SnowLedge';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -275,6 +276,7 @@ const HeroSection = () => {
         data-reveal-delay="1300"
       >
         <div className="relative">
+          <SnowLedge />
           <div className="rounded-t-[24px] border border-b-0 border-white bg-white/50 px-2 pt-2">
             <div className="overflow-hidden rounded-t-2xl bg-white">
               <DashboardPreview />

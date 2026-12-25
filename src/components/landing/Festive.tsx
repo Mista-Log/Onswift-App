@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 // Seasonal touches for the landing page. They render nothing outside the festive season.
 // The animations live in index.css under "Landing: festive snowflakes".
@@ -37,63 +37,95 @@ export function SantaHat() {
   );
 }
 
+// The snow ledge on the dashboard mock registers here, so page snowflakes that reach it land in its pile.
+// Returns true when the flake at that viewport point landed (the flake then restarts at the top).
+type LedgeCatcher = (clientX: number, clientY: number) => boolean;
+let ledgeCatcher: LedgeCatcher | null = null;
+export const setLedgeCatcher = (catcher: LedgeCatcher | null) => {
+  ledgeCatcher = catcher;
+};
+
 const FLAKE_COUNT = 18;
 
 type Flake = {
-  left: number; // % of screen width
+  left: number; // fraction of screen width
   size: number; // px
   opacity: number;
-  fallDuration: number; // s
-  fallDelay: number; // s, negative so flakes are already mid-fall on page load
-  swayDuration: number; // s
+  fallDuration: number; // s to cross the screen
+  swayPeriod: number; // s
   sway: number; // px either side
+  phase: number; // radians, so flakes don't sway in step
   spinDuration: number; // s, negative spins the other way
 };
 
 const makeFlakes = (): Flake[] =>
-  Array.from({ length: FLAKE_COUNT }, () => {
-    const fallDuration = 14 + Math.random() * 14;
-    return {
-      left: Math.random() * 100,
-      size: 10 + Math.random() * 16,
-      opacity: 0.45 + Math.random() * 0.4,
-      fallDuration,
-      fallDelay: -Math.random() * fallDuration,
-      swayDuration: 3 + Math.random() * 3,
-      sway: 12 + Math.random() * 24,
-      spinDuration: (8 + Math.random() * 10) * (Math.random() < 0.5 ? -1 : 1),
-    };
-  });
+  Array.from({ length: FLAKE_COUNT }, () => ({
+    left: Math.random(),
+    size: 10 + Math.random() * 16,
+    opacity: 0.45 + Math.random() * 0.4,
+    fallDuration: 14 + Math.random() * 14,
+    swayPeriod: 6 + Math.random() * 6,
+    sway: 12 + Math.random() * 24,
+    phase: Math.random() * Math.PI * 2,
+    spinDuration: (8 + Math.random() * 10) * (Math.random() < 0.5 ? -1 : 1),
+  }));
 
 /**
- * Six-armed crystal snowflakes drifting, swaying and slowly spinning down the page.
- * Fixed over the page, never takes clicks, hidden from screen readers and reduced-motion users.
+ * Six-armed crystal snowflakes drifting, swaying and slowly spinning down the page; ones that reach
+ * the snow ledge land on it. Fixed over the page, never takes clicks, hidden from screen readers
+ * and reduced-motion users. The fall is driven from script so a flake knows where it is.
  */
 export function Snowflakes() {
   const [flakes] = useState(makeFlakes);
-  if (!isFestiveSeason()) return null;
+  const nodes = useRef<(HTMLSpanElement | null)[]>([]);
+  const inSeason = isFestiveSeason();
+
+  useEffect(() => {
+    if (!inSeason) return undefined;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const ys = flakes.map(() => Math.random() * window.innerHeight);
+    const lefts = flakes.map((f) => f.left);
+    let last = performance.now();
+    let frame = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      flakes.forEach((f, i) => {
+        const el = nodes.current[i];
+        if (!el) return;
+        ys[i] += ((vh + 80) / f.fallDuration) * dt;
+        const x = lefts[i] * vw + Math.sin((now / 1000 / f.swayPeriod) * Math.PI * 2 + f.phase) * f.sway;
+        const landed = ledgeCatcher?.(x + f.size / 2, ys[i] + f.size / 2) ?? false;
+        if (landed || ys[i] > vh + 40) {
+          ys[i] = -40 - Math.random() * 60;
+          lefts[i] = Math.random();
+        }
+        el.style.transform = `translate3d(${x}px, ${ys[i]}px, 0)`;
+      });
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [inSeason, flakes]);
+
+  if (!inSeason) return null;
 
   return (
     <div aria-hidden="true" className="festive-snowflakes pointer-events-none fixed inset-0 z-[45] overflow-hidden">
       {flakes.map((f, i) => (
         <span
           key={i}
+          ref={(el) => {
+            nodes.current[i] = el;
+          }}
           className="festive-snowflake"
-          style={
-            {
-              left: `${f.left}%`,
-              opacity: f.opacity,
-              '--fall-duration': `${f.fallDuration}s`,
-              '--fall-delay': `${f.fallDelay}s`,
-              '--sway-duration': `${f.swayDuration}s`,
-              '--sway': `${f.sway}px`,
-              '--spin-duration': `${Math.abs(f.spinDuration)}s`,
-            } as CSSProperties
-          }
+          style={{ opacity: f.opacity, transform: 'translate3d(-100px, -100px, 0)' }}
         >
-          <span className="festive-snowflake__sway">
-            <SnowflakeCrystal size={f.size} reverse={f.spinDuration < 0} />
-          </span>
+          <SnowflakeCrystal size={f.size} spinDuration={f.spinDuration} />
         </span>
       ))}
     </div>
@@ -102,11 +134,15 @@ export function Snowflakes() {
 
 const ARM_ANGLES = [0, 60, 120, 180, 240, 300];
 
-function SnowflakeCrystal({ size, reverse }: { size: number; reverse: boolean }) {
+function SnowflakeCrystal({ size, spinDuration }: { size: number; spinDuration: number }) {
+  const style: CSSProperties = {
+    animationDuration: `${Math.abs(spinDuration)}s`,
+    animationDirection: spinDuration < 0 ? 'reverse' : 'normal',
+  };
   return (
     <svg
       className="festive-snowflake__crystal"
-      style={reverse ? { animationDirection: 'reverse' } : undefined}
+      style={style}
       width={size}
       height={size}
       viewBox="0 0 24 24"

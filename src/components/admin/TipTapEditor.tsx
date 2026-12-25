@@ -8,6 +8,7 @@ import TextAlign from '@tiptap/extension-text-align'
 import CharacterCount from '@tiptap/extension-character-count'
 import { TextStyle } from '@tiptap/extension-text-style'
 import { Color } from '@tiptap/extension-color'
+import { TableKit } from '@tiptap/extension-table'
 import { useEffect, useRef, useState } from 'react'
 import {
   RotateCcw, RotateCw,
@@ -15,17 +16,28 @@ import {
   AlignLeft, AlignCenter, AlignRight,
   List, ListOrdered,
   Link as LinkIcon, Image as ImageIcon,
-  Eye, EyeOff,
+  Eye,
   Quote, Minus,
   ChevronDown, Eraser, Printer, Check, X, Loader2,
+  Table as TableIcon, MoreHorizontal,
 } from 'lucide-react'
-import { sanitize } from 'isomorphic-dompurify'
 import { supabase } from '@/lib/supabase'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 interface TipTapEditorProps {
   content: string
   onChange: (html: string) => void
   disabled?: boolean
+  /** Opens the full post preview (title, cover and all). No button when omitted. */
+  onPreview?: () => void
+  /** Distance from the top of the window where the toolbar locks (px), e.g. below a page header. */
+  stickyTop?: number
 }
 
 function Divider() {
@@ -70,9 +82,7 @@ const BLOCK_OPTIONS = [
   { key: 'blockquote', label: 'Quote' },
 ]
 
-export function TipTapEditor({ content, onChange, disabled }: TipTapEditorProps) {
-  const [showPreview, setShowPreview] = useState(false)
-  const [blockDropdownOpen, setBlockDropdownOpen] = useState(false)
+export function TipTapEditor({ content, onChange, disabled, onPreview, stickyTop = 0 }: TipTapEditorProps) {
   const [showLinkInput, setShowLinkInput] = useState(false)
   const [linkUrl, setLinkUrl] = useState('')
   const [imageUploading, setImageUploading] = useState(false)
@@ -103,6 +113,9 @@ export function TipTapEditor({ content, onChange, disabled }: TipTapEditorProps)
       CharacterCount,
       TextStyle,
       Color,
+      // Real <table> markup, including tables pasted from Google Docs, Word or ChatGPT
+      // (without this, pasted tables were flattened into paragraphs and lists).
+      TableKit.configure({ table: { resizable: false } }),
     ],
     content,
     onUpdate: ({ editor: e }) => onChange(e.getHTML()),
@@ -128,6 +141,42 @@ export function TipTapEditor({ content, onChange, disabled }: TipTapEditorProps)
   useEffect(() => {
     if (editor) editor.setEditable(!disabled)
   }, [editor, disabled])
+
+  // Where the table menu button goes: the top-right corner of the table holding the cursor,
+  // in the editor area's scroll coordinates (so it scrolls with the table). Null = no table.
+  const editorAreaRef = useRef<HTMLDivElement>(null)
+  const [tableMenuPos, setTableMenuPos] = useState<{ top: number; left: number } | null>(null)
+
+  useEffect(() => {
+    if (!editor) { setTableMenuPos(null); return }
+    const place = () => {
+      const area = editorAreaRef.current
+      const { $from } = editor.state.selection
+      let tableEl: HTMLElement | null = null
+      for (let depth = $from.depth; depth > 0; depth--) {
+        if ($from.node(depth).type.name === 'table') {
+          // The table's outer element (its scroll wrapper), so the corner stays in view.
+          tableEl = editor.view.nodeDOM($from.before(depth)) as HTMLElement | null
+          break
+        }
+      }
+      if (!area || !tableEl) { setTableMenuPos(null); return }
+      const a = area.getBoundingClientRect()
+      const t = tableEl.getBoundingClientRect()
+      const top = t.top - a.top + area.scrollTop
+      const left = t.right - a.left + area.scrollLeft
+      setTableMenuPos(prev => (prev && prev.top === top && prev.left === left ? prev : { top, left }))
+    }
+    place()
+    editor.on('selectionUpdate', place)
+    editor.on('update', place)
+    window.addEventListener('resize', place)
+    return () => {
+      editor.off('selectionUpdate', place)
+      editor.off('update', place)
+      window.removeEventListener('resize', place)
+    }
+  }, [editor])
 
   // Focus link input when it opens
   useEffect(() => {
@@ -226,31 +275,8 @@ export function TipTapEditor({ content, onChange, disabled }: TipTapEditorProps)
   return (
     <div className="flex flex-col [overflow:clip] rounded-xl border border-[#e1e1e2] bg-white shadow-[0px_1px_0px_0px_rgba(26,26,26,0.08),_0px_2px_4px_-1px_rgba(26,26,26,0.08)]">
 
-      {/* ── Menu bar + Toolbar — sticky wrapper ── */}
-      <div className="sticky top-0 z-20 [overflow:clip] rounded-t-xl border-b border-[#e1e1e2]">
-
-      {/* ── Menu bar ── */}
-      <div className="flex shrink-0 items-center justify-between border-b border-[#e1e1e2] bg-[#fcfcfc] px-6 py-2">
-        <div className="flex items-center">
-          {['File', 'Edit', 'View', 'Insert', 'Format', 'Tools', 'Help'].map(label => (
-            <button
-              key={label}
-              type="button"
-              className="h-9 rounded-xl px-3 text-sm font-semibold text-[rgba(26,26,26,0.65)] transition-colors hover:bg-[#f4f4f5] hover:text-[#1a1a1a]"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowPreview(v => !v)}
-          className="flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-semibold text-white transition-opacity hover:opacity-90"
-        >
-          {showPreview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-          Preview
-        </button>
-      </div>
+      {/* ── Toolbar — sticky wrapper ── */}
+      <div style={{ top: stickyTop }} className="sticky z-20 [overflow:clip] rounded-t-xl border-b border-[#e1e1e2]">
 
       {/* ── Toolbar ── */}
       <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 bg-white px-8 py-5">
@@ -273,45 +299,41 @@ export function TipTapEditor({ content, onChange, disabled }: TipTapEditorProps)
             <Printer className="h-[17px] w-[17px]" />
           </ToolBtn>
 
-          <div className="relative">
-            <button
-              type="button"
-              disabled={disabled}
-              onClick={() => setBlockDropdownOpen(v => !v)}
-              onBlur={() => setTimeout(() => setBlockDropdownOpen(false), 150)}
-              className="flex h-7 items-center gap-1 rounded-md bg-[#f4f4f5] px-2.5 text-sm font-medium text-[#52525b] transition-colors hover:bg-[#e4e4e7] disabled:opacity-40"
-            >
-              <span className="min-w-[90px] text-left">{currentBlock}</span>
-              <ChevronDown className="h-3.5 w-3.5 shrink-0" />
-            </button>
-            {blockDropdownOpen && (
-              <div className="absolute left-0 top-full z-20 mt-1 w-36 overflow-hidden rounded-lg border border-[#e1e1e2] bg-white py-1 shadow-md">
-                {BLOCK_OPTIONS.map(({ key, label }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className="w-full px-3 py-1.5 text-left text-sm text-[#1a1a1a] hover:bg-[#f4f4f5]"
-                    onClick={() => {
-                      if (key === 'paragraph') {
-                        editor.chain().focus().setNode('paragraph').run()
-                      } else if (key === 'h1') {
-                        editor.chain().focus().setNode('heading', { level: 1 }).run()
-                      } else if (key === 'h2') {
-                        editor.chain().focus().setNode('heading', { level: 2 }).run()
-                      } else if (key === 'h3') {
-                        editor.chain().focus().setNode('heading', { level: 3 }).run()
-                      } else if (key === 'blockquote') {
-                        editor.chain().focus().toggleBlockquote().run()
-                      }
-                      setBlockDropdownOpen(false)
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* Radix menu renders in a portal, so the toolbar's overflow clip can't cut it off. */}
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                disabled={disabled}
+                className="flex h-7 items-center gap-1 rounded-md bg-[#f4f4f5] px-2.5 text-sm font-medium text-[#52525b] transition-colors hover:bg-[#e4e4e7] disabled:opacity-40"
+              >
+                <span className="min-w-[90px] text-left">{currentBlock}</span>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-36">
+              {BLOCK_OPTIONS.map(({ key, label }) => (
+                <DropdownMenuItem
+                  key={key}
+                  onSelect={() => {
+                    if (key === 'paragraph') {
+                      editor.chain().focus().setNode('paragraph').run()
+                    } else if (key === 'h1') {
+                      editor.chain().focus().setNode('heading', { level: 1 }).run()
+                    } else if (key === 'h2') {
+                      editor.chain().focus().setNode('heading', { level: 2 }).run()
+                    } else if (key === 'h3') {
+                      editor.chain().focus().setNode('heading', { level: 3 }).run()
+                    } else if (key === 'blockquote') {
+                      editor.chain().focus().toggleBlockquote().run()
+                    }
+                  }}
+                >
+                  {label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
 
         <Divider />
@@ -413,6 +435,14 @@ export function TipTapEditor({ content, onChange, disabled }: TipTapEditorProps)
           <ToolBtn onClick={() => editor.chain().focus().toggleOrderedList().run()} active={editor.isActive('orderedList')} disabled={disabled} title="Numbered list">
             <ListOrdered className="h-[17px] w-[17px]" />
           </ToolBtn>
+          <ToolBtn
+            onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+            active={editor.isActive('table')}
+            disabled={disabled || editor.isActive('table')}
+            title="Insert table"
+          >
+            <TableIcon className="h-[17px] w-[17px]" />
+          </ToolBtn>
         </div>
 
         <Divider />
@@ -445,23 +475,61 @@ export function TipTapEditor({ content, onChange, disabled }: TipTapEditorProps)
             <Eraser className="h-[17px] w-[17px]" />
           </ToolBtn>
         </div>
+
+        {/* Preview — pinned to the right end of the toolbar */}
+        {onPreview && (
+          <button
+            type="button"
+            onClick={onPreview}
+            className="ml-auto flex h-9 items-center gap-2 rounded-lg bg-primary px-3.5 text-sm font-semibold text-white transition-opacity hover:opacity-90"
+          >
+            <Eye className="h-4 w-4" />
+            Preview
+          </button>
+        )}
       </div>
+
       {/* ── end sticky wrapper ── */}
       </div>
 
-      {/* ── Editor / Preview ── */}
-      {showPreview ? (
-        <div className="flex-1 overflow-auto px-16 py-10">
-          <div
-            className="blog-content"
-            dangerouslySetInnerHTML={{ __html: sanitize(editor.getHTML()) }}
-          />
-        </div>
-      ) : (
-        <div className="flex-1 overflow-auto px-16 py-10">
+      {/* ── Editor ── */}
+      <div ref={editorAreaRef} className="relative flex-1 overflow-auto px-16 py-10">
           <EditorContent editor={editor} />
-        </div>
-      )}
+
+          {/* Table menu: faded button above the top-right corner of the table the cursor is in */}
+          {tableMenuPos && !disabled && (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  title="Table options"
+                  aria-label="Table options"
+                  style={{ top: tableMenuPos.top, left: tableMenuPos.left }}
+                  className="absolute z-10 inline-flex h-6 w-6 -translate-x-full -translate-y-[calc(100%+2px)] items-center justify-center rounded-md border border-[#e1e1e2] bg-white text-[#52525b] opacity-50 shadow-sm transition-opacity hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem onSelect={() => editor.chain().focus().addRowBefore().run()}>Add row above</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => editor.chain().focus().addRowAfter().run()}>Add row below</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => editor.chain().focus().addColumnBefore().run()}>Add column left</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => editor.chain().focus().addColumnAfter().run()}>Add column right</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => editor.chain().focus().deleteRow().run()}>Delete row</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => editor.chain().focus().deleteColumn().run()}>Delete column</DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => editor.chain().focus().toggleHeaderRow().run()}>Toggle header row</DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onSelect={() => editor.chain().focus().deleteTable().run()}
+                  className="text-red-600 focus:text-red-600"
+                >
+                  Delete table
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+      </div>
 
       {/* ── Footer ── */}
       <div className="flex h-10 shrink-0 items-center justify-between border-t border-[#e1e1e2] bg-[#fcfcfc] px-4">

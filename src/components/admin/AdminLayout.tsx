@@ -134,7 +134,9 @@ export function AdminLayout({ children }: AdminLayoutProps) {
           </Link>
         </div>
 
-        <main className="flex-1 overflow-auto">
+        {/* No overflow here: the window scrolls, and an overflow box would stop page headers
+            and the post editor toolbar from staying stuck to the top (position: sticky). */}
+        <main className="min-w-0 flex-1">
           {children}
         </main>
       </div>

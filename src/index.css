@@ -655,6 +655,38 @@
   margin: 1rem 0;
   display: block;
 }
+/* Tables: scroll sideways on narrow screens instead of squashing columns. The editor wraps
+   tables in .tableWrapper; published posts have a bare <table> straight under .blog-content. */
+.blog-content .tableWrapper {
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+.blog-content table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1.25rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.blog-content .tableWrapper table { margin: 0; }
+.blog-content th,
+.blog-content td {
+  border: 1px solid #d6dadc;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  min-width: 6rem;
+}
+.blog-content th {
+  background: #f4f5f7;
+  font-weight: 600;
+}
+.blog-content th > p,
+.blog-content td > p { margin: 0; }
+.blog-content .selectedCell { background: rgba(37, 99, 235, 0.08); }
+@media (max-width: 640px) {
+  .blog-content > table { display: block; overflow-x: auto; }
+}
 /* TipTap editor placeholder */
 .blog-content p.is-editor-empty:first-child::before {
   color: rgba(26, 26, 26, 0.35);
@@ -688,40 +720,18 @@ span[data-type="mention"] {
 
 /* ─── Landing: festive snowflakes ─────────────────────────────────────────────
    Crystal snowflakes drifting down the page (components/landing/Festive.tsx),
-   only in the festive season. Three nested layers so the fall, the side-to-side
-   sway and the spin each run on their own timing. */
+   only in the festive season. The fall and sway are driven from script (so flakes
+   can land on the snow ledge); only the spin is a CSS animation. */
 .festive-snowflake {
   position: absolute;
-  top: -40px;
-  animation: festiveFall var(--fall-duration) linear var(--fall-delay) infinite;
-}
-
-.festive-snowflake__sway {
-  display: block;
-  animation: festiveSway var(--sway-duration) ease-in-out var(--fall-delay) infinite alternate;
+  top: 0;
+  left: 0;
+  will-change: transform;
 }
 
 .festive-snowflake__crystal {
   display: block;
-  animation: festiveSpin var(--spin-duration) linear infinite;
-}
-
-@keyframes festiveFall {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(calc(100vh + 80px));
-  }
-}
-
-@keyframes festiveSway {
-  from {
-    transform: translateX(calc(var(--sway) * -1));
-  }
-  to {
-    transform: translateX(var(--sway));
-  }
+  animation: festiveSpin 12s linear infinite;
 }
 
 @keyframes festiveSpin {
