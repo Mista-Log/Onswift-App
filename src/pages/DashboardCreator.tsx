@@ -74,7 +74,7 @@ export default function DashboardCreator() {
         {/* Welcome Header */}
         <div>
           <h2 className="text-muted-foreground mt-1">{today}</h2>
-          <h2 className="text-3xl font-bold text-foreground">Welcome back</h2>
+          <h2 className="text-3xl font-bold text-foreground">Season's Greetings</h2>
           {/* <p className="text-muted-foreground mt-1">Your work at a glance.</p> */}
 
         </div>

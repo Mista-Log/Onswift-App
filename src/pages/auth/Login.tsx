@@ -88,7 +88,8 @@ export default function Login() {
                   className="h-20 w-20 object-contain"
                 />
               </Link>
-              <h2 className="text-2xl font-semibold text-foreground">Welcome Back</h2>
+              {/* <h2 className="text-2xl font-semibold text-foreground">Welcome Back</h2> */}
+              <h2 className="text-2xl font-semibold text-foreground">Season's Greetings 🎄</h2>
               <p className="text-muted-foreground mt-2">Sign in to continue</p>
             </div>
 

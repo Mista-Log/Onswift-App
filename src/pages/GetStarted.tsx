@@ -89,7 +89,8 @@ export default function GetStarted() {
               <Link to="/" className="inline-flex flex-col items-center gap-3 mb-6">
                 <img src="/onswift-purple-logo.webp" alt="OnSwift logo" className="h-20 w-20 object-contain" />
               </Link>
-              <h2 className="text-2xl font-semibold text-foreground">Welcome to OnSwift</h2>
+              {/* <h2 className="text-2xl font-semibold text-foreground">Welcome to OnSwift</h2> */}
+              <h2 className="text-2xl font-semibold text-foreground">Season's Greetings 🎄</h2>
               <p className="text-muted-foreground mt-2">
                 {pendingGoogleUser ? "One more thing before we're done" : 'Create an account, or sign back in'}
               </p>
