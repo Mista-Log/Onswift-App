@@ -720,40 +720,18 @@ span[data-type="mention"] {
 
 /* ─── Landing: festive snowflakes ─────────────────────────────────────────────
    Crystal snowflakes drifting down the page (components/landing/Festive.tsx),
-   only in the festive season. Three nested layers so the fall, the side-to-side
-   sway and the spin each run on their own timing. */
+   only in the festive season. The fall and sway are driven from script (so flakes
+   can land on the snow ledge); only the spin is a CSS animation. */
 .festive-snowflake {
   position: absolute;
-  top: -40px;
-  animation: festiveFall var(--fall-duration) linear var(--fall-delay) infinite;
-}
-
-.festive-snowflake__sway {
-  display: block;
-  animation: festiveSway var(--sway-duration) ease-in-out var(--fall-delay) infinite alternate;
+  top: 0;
+  left: 0;
+  will-change: transform;
 }
 
 .festive-snowflake__crystal {
   display: block;
-  animation: festiveSpin var(--spin-duration) linear infinite;
-}
-
-@keyframes festiveFall {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(calc(100vh + 80px));
-  }
-}
-
-@keyframes festiveSway {
-  from {
-    transform: translateX(calc(var(--sway) * -1));
-  }
-  to {
-    transform: translateX(var(--sway));
-  }
+  animation: festiveSpin 12s linear infinite;
 }
 
 @keyframes festiveSpin {
