@@ -1,5 +1,11 @@
 {
+  "functions": {
+    "api/blog.js": { "includeFiles": "dist/index.html" }
+  },
   "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/blog", "destination": "/api/blog" },
+    { "source": "/blog/:slug", "destination": "/api/blog?slug=:slug" },
     { "source": "/(.*)", "destination": "/" }
   ]
 }

@@ -25,8 +25,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
+import { ToastAction } from '@/components/ui/toast'
 import { ArrowLeft, Trash2, WifiOff, Check, Loader2, CloudOff, Upload, X } from 'lucide-react'
 import { TipTapEditor } from '@/components/admin/TipTapEditor'
+import { BlogPostPreview } from '@/components/admin/BlogPostPreview'
 
 const postSchema = z.object({
   title: z.string().min(3, 'Title must be at least 3 characters'),
@@ -53,6 +55,28 @@ function draftKey(id?: string) {
   return `onswift_blog_draft_${id ?? 'new'}`
 }
 
+type StoredDraft = { values: PostFormValues; savedAt: string | null }
+
+/** The local backup of a post, if it holds anything worth restoring. */
+function readDraft(id?: string): StoredDraft | null {
+  try {
+    const raw = localStorage.getItem(draftKey(id))
+    if (!raw) return null
+    const { savedAt, ...values } = JSON.parse(raw) as PostFormValues & { savedAt?: string }
+    const hasContent = !!values.content && values.content !== '<p></p>'
+    if (!values.title?.trim() && !hasContent) return null
+    return { values, savedAt: savedAt ?? null }
+  } catch {
+    return null
+  }
+}
+
+const DRAFT_FIELDS = ['title', 'slug', 'excerpt', 'content', 'cover_image_url', 'tags', 'category_id', 'status'] as const
+
+function sameDraft(a: PostFormValues, b: PostFormValues) {
+  return DRAFT_FIELDS.every(f => (a[f] ?? '') === (b[f] ?? ''))
+}
+
 export function AdminPostEditor() {
   const navigate = useNavigate()
   const { id } = useParams<{ id: string }>()
@@ -65,6 +89,22 @@ export function AdminPostEditor() {
 
   // ── Cover image upload ──────────────────────────────────────────────────────
   const [coverUploading, setCoverUploading] = useState(false)
+  const [previewOpen, setPreviewOpen] = useState(false)
+  const closePreview = useCallback(() => setPreviewOpen(false), [])
+
+  // The editor toolbar locks just below the sticky top bar, whose height changes with screen
+  // size (the autosave line wraps under it on phones).
+  const topBarRef = useRef<HTMLDivElement>(null)
+  const [topBarHeight, setTopBarHeight] = useState(0)
+  useEffect(() => {
+    const el = topBarRef.current
+    if (!el) return
+    const measure = () => setTopBarHeight(el.offsetHeight)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [loading])
   const coverInputRef = useRef<HTMLInputElement>(null)
 
   // ── Online / offline state ──────────────────────────────────────────────────
@@ -150,7 +190,7 @@ export function AdminPostEditor() {
     const { unsubscribe } = form.watch((values) => {
       // Always write to localStorage as crash / tab-close backup
       try {
-        localStorage.setItem(draftKey(id), JSON.stringify(values))
+        localStorage.setItem(draftKey(id), JSON.stringify({ ...values, savedAt: new Date().toISOString() }))
       } catch {
         // localStorage might be full — ignore
       }
@@ -222,7 +262,30 @@ export function AdminPostEditor() {
   // ── Load data ───────────────────────────────────────────────────────────────
   useEffect(() => {
     loadCategories()
-    if (id) loadPost(id)
+    if (id) {
+      loadPost(id)
+    } else {
+      // A new post never reaches Supabase until it's saved: bring back an unsaved draft.
+      const draft = readDraft()
+      if (draft) {
+        form.reset(draft.values)
+        toast({
+          title: 'Unsaved draft restored',
+          description: 'We brought back the post you were writing.',
+          action: (
+            <ToastAction
+              altText="Discard draft"
+              onClick={() => {
+                form.reset()
+                try { localStorage.removeItem(draftKey()) } catch { /* storage unavailable */ }
+              }}
+            >
+              Discard
+            </ToastAction>
+          ),
+        })
+      }
+    }
   }, [id])
 
   const loadCategories = async () => {
@@ -252,7 +315,7 @@ export function AdminPostEditor() {
 
       const postData = data as BlogPost
       setPost(postData)
-      form.reset({
+      const saved: PostFormValues = {
         title: postData.title,
         slug: postData.slug,
         excerpt: postData.excerpt,
@@ -261,7 +324,39 @@ export function AdminPostEditor() {
         tags: postData.tags?.join(', ') || '',
         category_id: postData.category_id || null,
         status: postData.status,
-      })
+      }
+      // Read the local backup before reset() overwrites it. If it holds edits that never
+      // reached Supabase (the page reloaded or closed before autosave), bring them back,
+      // unless the saved post is newer than the backup. Older backups have no timestamp, so
+      // they could predate a teammate's save: those are offered, never applied by themselves.
+      const draft = readDraft(postId)
+      const unsaved = draft && !sameDraft(draft.values, saved) ? draft : null
+      if (unsaved && !unsaved.savedAt) {
+        form.reset(saved)
+        toast({
+          title: 'Unsaved changes found',
+          description: 'This browser has edits to this post that may not have been saved.',
+          duration: 60000,
+          action: (
+            <ToastAction altText="Restore the unsaved edits" onClick={() => form.reset(unsaved.values)}>
+              Restore
+            </ToastAction>
+          ),
+        })
+      } else if (unsaved?.savedAt && new Date(unsaved.savedAt) > new Date(postData.updated_at)) {
+        form.reset(unsaved.values)
+        toast({
+          title: 'Unsaved changes restored',
+          description: 'We brought back edits that hadn’t been saved yet.',
+          action: (
+            <ToastAction altText="Use the saved version" onClick={() => form.reset(saved)}>
+              Use saved version
+            </ToastAction>
+          ),
+        })
+      } else {
+        form.reset(saved)
+      }
     } catch {
       toast({ title: 'Error', description: 'Failed to load post', variant: 'destructive' })
       navigate('/admin/dashboard')
@@ -384,7 +479,7 @@ export function AdminPostEditor() {
   return (
     <AdminLayout>
       {/* ── Top bar ── */}
-      <div className="sticky top-0 z-40 border-b border-slate-200 bg-white px-4 py-3">
+      <div ref={topBarRef} className="sticky top-0 z-40 border-b border-slate-200 bg-white px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-center gap-2 sm:gap-4">
             <button
@@ -428,8 +523,8 @@ export function AdminPostEditor() {
 
       {/* ── Main content ── */}
       <div className="flex flex-col lg:flex-row">
-        {/* Left panel */}
-        <div className="flex-1 overflow-auto p-4 sm:p-8">
+        {/* Left panel (no overflow, so the editor toolbar can stay stuck while you scroll) */}
+        <div className="min-w-0 flex-1 p-4 sm:p-8">
           <Form {...form}>
             <form className="space-y-6 sm:space-y-8" onSubmit={e => e.preventDefault()}>
               {/* Title & Excerpt */}
@@ -481,6 +576,8 @@ export function AdminPostEditor() {
                     content={form.watch('content')}
                     onChange={html => form.setValue('content', html, { shouldValidate: true })}
                     disabled={submitting}
+                    onPreview={() => setPreviewOpen(true)}
+                    stickyTop={topBarHeight}
                   />
                 </FormControl>
                 <FormMessage>{form.formState.errors.content?.message}</FormMessage>
@@ -679,6 +776,23 @@ export function AdminPostEditor() {
           )}
         </aside>
       </div>
+
+      {/* ── Full post preview ── */}
+      {previewOpen && (() => {
+        const v = form.getValues()
+        return (
+          <BlogPostPreview
+            title={v.title}
+            slug={v.slug}
+            content={v.content}
+            coverImageUrl={v.cover_image_url}
+            category={v.tags?.split(',').map(t => t.trim()).find(Boolean)}
+            publishedAt={post?.published_at}
+            status={v.status}
+            onClose={closePreview}
+          />
+        )
+      })()}
 
       {/* ── Offline banner ── */}
       {!isOnline && (
