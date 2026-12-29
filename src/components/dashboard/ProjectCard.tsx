@@ -96,9 +96,11 @@ export function ProjectCard({
               aria-valuemax={100}
               className="h-2 flex-1 overflow-hidden rounded-full bg-muted"
             >
+
               <div
-                className={cn("h-full rounded-full transition-[width] duration-500", percent === 100 ? "bg-emerald-500" : "bg-primary")}
-                style={{ width: `${percent}%` }}
+
+                className="h-full w-full bg-gradient-to-r from-purple-700 via-primary via-30% to-green-400 to-50% transition-[clip-path] duration-500"
+                style={{ clipPath: `inset(0 ${100 - Math.min(Math.max(percent, 0), 100)}% 0 0 round 9999px)` }}
               />
             </div>
             <span className="w-10 shrink-0 text-right text-sm font-semibold tabular-nums text-foreground">{percent}%</span>
